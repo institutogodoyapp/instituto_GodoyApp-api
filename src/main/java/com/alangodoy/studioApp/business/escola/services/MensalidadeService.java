@@ -108,7 +108,7 @@ public class MensalidadeService {
         return statusMensalidadeHistoricoRepository.findHistoricoByMensalidadeIdAndPeriodo(mensalidadeId, inicio, fim)
                 .stream()
                 .map(statusMensalidadeHistoricoConverter::toDTO)
-                .collect(Collectors.toList());
+                .toList();
     }
 
 
@@ -147,46 +147,6 @@ public class MensalidadeService {
 
         return mensalidadeRepository.save(novaMensalidade);
     }
-
-//
-//    @Scheduled(cron = "0 0 1 1 * ?") // No primeiro dia de cada mês
-//    public void gerarMensalidadesMensais() {
-//        ConfigResponseDTO config = buscarConfiguracao();
-//        if (config == null) {
-//            log.error("Configuração de mensalidade não encontrada!");
-//            return;
-//        }
-//
-//        log.info("Iniciando geração de mensalidades...");
-//        List<Aluno> alunosAtivos = alunoRepository.findByAtivoTrue();
-//        LocalDate vencimento = LocalDate.now()
-//                .plusMonths(1)
-//                .withDayOfMonth(Math.min(config.getDiaVencimento(), LocalDate.now().plusMonths(1).lengthOfMonth()));
-//
-//        alunosAtivos.forEach(aluno -> {
-//            try {
-//                boolean existeMensalidade = mensalidadeRepository.existsByAlunoAndDataVencimentoBetween(
-//                        aluno,
-//                        vencimento.withDayOfMonth(1),
-//                        vencimento.withDayOfMonth(vencimento.lengthOfMonth())
-//                );
-//
-//                if (!existeMensalidade) {
-//                    Mensalidade nova = Mensalidade.builder()
-//                            .aluno(aluno)
-//                            .valor(config.getValorMensalidade())
-//                            .dataVencimento(vencimento)
-//                            .status(StatusMensalidade.ABERTA)
-//                            .ano(LocalDate.now().getYear())
-//                            .build();
-//                    mensalidadeRepository.save(nova);
-//                }
-//            } catch (Exception e) {
-//                log.error("Erro ao processar aluno ID: {}", aluno.getId(), e);
-//            }
-//        });
-//        log.info("Geração de mensalidades concluída para {} alunos.", alunosAtivos.size());
-//    }
 
 
     // ==================================== METODOS CONFIG_MENSALIDADE =============================================

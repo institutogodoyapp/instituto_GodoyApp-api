@@ -33,7 +33,6 @@ public class ServicoMusicalService {
     private final CategoriaServicoConverter categoriaServicoConverter;
 
 
-
     public List<ServicoMusicalResponseDTO> listarTodos() {
         return repository.findAll().stream()
                 .map(converter::toDTO)
@@ -79,21 +78,20 @@ public class ServicoMusicalService {
         // Validação especial para nome único
         if (updates.containsKey("nome")) {
             String novoNome = (String) updates.get("nome");
-            if (!servico.getNome().equals(novoNome)) {
-                if (categoriaServicoRepository.existsByNome(novoNome)) {
-                    throw new ConflitException("Já existe uma categoria com este nome");
-                }
+            if (!servico.getNome().equals(novoNome) && categoriaServicoRepository.existsByNome(novoNome)) {
+                throw new ConflitException("Já existe uma categoria com este nome");
             }
-        }
 
-        if (updates.containsKey("precoHora")) {
-            Object preco = updates.get("precoHora");
+        }
+        String precoHoraKey = "precoHora";
+        if (updates.containsKey(precoHoraKey)) {
+            Object preco = updates.get(precoHoraKey);
 
             try {
-                BigDecimal precoHora  = MonetaryConverter.convertSafely(preco);
+                BigDecimal precoHora = MonetaryConverter.convertSafely(preco);
 
                 servico.setPrecoHora(precoHora);
-                updates.remove("precoHora");
+                updates.remove(precoHoraKey);
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("Formato inválido para precoHora: " + preco);
             }
@@ -108,8 +106,6 @@ public class ServicoMusicalService {
     }
 
 
-
-
     @Transactional
     public CategoriaServicoResponseDTO atualizarParcialmente(Long id, Map<String, Object> updates) {
         CategoriaServico categoria = categoriaServicoRepository.findById(id)
@@ -117,11 +113,10 @@ public class ServicoMusicalService {
         // Validação especial para nome único
         if (updates.containsKey("nome")) {
             String novoNome = (String) updates.get("nome");
-            if (!categoria.getNome().equals(novoNome)) {
-                if (categoriaServicoRepository.existsByNome(novoNome)) {
-                    throw new ConflitException("Já existe uma categoria com este nome");
-                }
+            if (!categoria.getNome().equals(novoNome) && categoriaServicoRepository.existsByNome(novoNome)) {
+                throw new ConflitException("Já existe uma categoria com este nome");
             }
+
         }
 
         try {

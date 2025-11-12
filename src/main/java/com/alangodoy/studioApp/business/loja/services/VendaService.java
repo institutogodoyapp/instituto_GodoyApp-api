@@ -1,18 +1,15 @@
 package com.alangodoy.studioApp.business.loja.services;
 
-import com.alangodoy.studioApp.business.loja.converter.ItemVendaConverter;
 import com.alangodoy.studioApp.business.loja.converter.VendaConverter;
-import com.alangodoy.studioApp.business.loja.dto.in.FornecedorRequestDTO;
 import com.alangodoy.studioApp.business.loja.dto.in.ItemVendaRequestDTO;
 import com.alangodoy.studioApp.business.loja.dto.in.VendaRequestDTO;
-import com.alangodoy.studioApp.business.loja.dto.out.*;
-
+import com.alangodoy.studioApp.business.loja.dto.out.MetricasVendas;
+import com.alangodoy.studioApp.business.loja.dto.out.VendaResponseDTO;
+import com.alangodoy.studioApp.business.loja.dto.out.VendasMensalResponseDTO;
 import com.alangodoy.studioApp.infrastructure.exception.ConflitException;
-import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Fornecedor;
 import com.alangodoy.studioApp.infrastructure.infraLoja.entity.ItemVenda;
 import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Produto;
 import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Venda;
-import com.alangodoy.studioApp.infrastructure.infraLoja.repository.FornecedorRepository;
 import com.alangodoy.studioApp.infrastructure.infraLoja.repository.ProdutoRepository;
 import com.alangodoy.studioApp.infrastructure.infraLoja.repository.VendaRepository;
 import jakarta.transaction.Transactional;
@@ -24,7 +21,6 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 // VendaService.java
@@ -35,7 +31,7 @@ public class VendaService {
     private final VendaRepository vendaRepository;
     private final ProdutoRepository produtoRepository;
     private final VendaConverter vendaConverter;
-    private final ItemVendaConverter itemVendaConverter;
+
     private final ProdutoService produtoService;
 
 
@@ -135,7 +131,7 @@ public class VendaService {
      * @return Lista de VendaDTO com as vendas do período
      */
     public List<VendaResponseDTO> listarVendasPorPeriodo(LocalDate inicio, LocalDate fim) {
-        // Converte as datas para LocalDateTime para incluir todo o dia
+
         LocalDateTime inicioDateTime = inicio.atStartOfDay();
         LocalDateTime fimDateTime = fim.atTime(23, 59, 59);
 

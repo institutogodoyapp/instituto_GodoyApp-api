@@ -32,9 +32,6 @@ public interface StatusMensalidadeHistoricoRepository extends JpaRepository<Stat
     @Query("SELECT h FROM StatusMensalidadeHistorico h WHERE h.mensalidade.id = :mensalidadeId ORDER BY h.dataModificacao DESC")
     List<StatusMensalidadeHistorico> findHistoricoByMensalidadeId(@Param("mensalidadeId") Long mensalidadeId);
 
-    // Versão 2: Query derivation
-    //List<StatusMensalidadeHistorico> findByMensalidadeIdOrderByDataAlteracaoDesc(Long mensalidadeId);
-
     // Busca por período
     @Query("SELECT h FROM StatusMensalidadeHistorico h WHERE h.mensalidade.id = " +
             ":mensalidadeId AND h.dataModificacao BETWEEN :inicio AND :fim ORDER BY h.dataModificacao DESC")

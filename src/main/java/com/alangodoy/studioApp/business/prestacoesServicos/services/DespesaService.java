@@ -32,7 +32,6 @@ public class DespesaService {
     private final DespesaConverter despesasServicoConverter;
 
 
-
     @Transactional
     public DespesaResponseDTO criarDespesa(DespesaRequestDTO despesaDTO) {
         Despesa despesa = new Despesa();
@@ -51,8 +50,8 @@ public class DespesaService {
 
     public DespesaResponseDTO getbyId(Long id) {
         Despesa despesa = despesaServiceRepository
-                                .findById(id)
-                                .orElseThrow(() -> new ResourceNotFoundException("despesa nao encontrada"));
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("despesa nao encontrada"));
         return despesasServicoConverter.toDTO(despesa);
     }
 
@@ -118,11 +117,11 @@ public class DespesaService {
         List<Despesa> despesas = despesaServiceRepository.findByDataBetween(inicio, fim);
 
         // Soma os valores de todas as despesas
-        BigDecimal total = despesas.stream()
+
+
+        return despesas.stream()
                 .map(Despesa::getValor)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        return total;
     }
 
     public BigDecimal calcularTotalDespesas(List<DespesaResponseDTO> despesas) {
@@ -143,14 +142,14 @@ public class DespesaService {
     public DespesaResponseDTO atualizarParcialmente(Long id, Map<String, Object> updates) {
         Despesa despesas = despesaServiceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada"));
-
-        if (updates.containsKey("valor")) {
-            Object valorObtido = updates.get("valor");
+        String valorKey = "valor";
+        if (updates.containsKey(valorKey)) {
+            Object valorObtido = updates.get(valorKey);
             try {
 
-               BigDecimal despesaValor = MonetaryConverter.convertSafely(valorObtido);
+                BigDecimal despesaValor = MonetaryConverter.convertSafely(valorObtido);
                 despesas.setValor(despesaValor);
-                updates.remove("valor");
+                updates.remove(valorKey);
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("Formato inválido para precoHora: " + valorObtido);
             }
@@ -163,8 +162,6 @@ public class DespesaService {
             throw new ConflitException("Erro ao atualizar categoria: " + e.getMessage());
         }
     }
-
-
 
 
 }

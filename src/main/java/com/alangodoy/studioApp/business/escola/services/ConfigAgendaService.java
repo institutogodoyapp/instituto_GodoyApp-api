@@ -1,22 +1,11 @@
 package com.alangodoy.studioApp.business.escola.services;
 
 import com.alangodoy.studioApp.business.escola.dto.out.AgendaConfigDTO;
-import com.alangodoy.studioApp.business.escola.dto.out.aluno.ConfigResponseDTO;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.AgendaConfig;
-import com.alangodoy.studioApp.infrastructure.infraEscola.entity.financeiro.ConfigMensalidade;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.ConfigAgendaRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.math.BigDecimal;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

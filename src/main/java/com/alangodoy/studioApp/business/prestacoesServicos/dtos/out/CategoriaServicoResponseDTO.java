@@ -12,15 +12,13 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CategoriaServicoResponseDTO {
-private Long id;
+    private Long id;
     private String nome;
     private String descricao;
     private boolean ativo;
-  private LocalDate dataCriacao;
-  private Integer servicosCount;
-  private Boolean comServico;
-
-
+    private LocalDate dataCriacao;
+    private Integer servicosCount;
+    private Boolean comServico;
 
 
 }

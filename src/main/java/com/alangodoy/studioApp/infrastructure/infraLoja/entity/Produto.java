@@ -2,8 +2,6 @@ package com.alangodoy.studioApp.infrastructure.infraLoja.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

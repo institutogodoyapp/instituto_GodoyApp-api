@@ -4,10 +4,10 @@ import com.alangodoy.studioApp.business.prestacoesServicos.converters.CategoriaS
 import com.alangodoy.studioApp.business.prestacoesServicos.dtos.out.CategoriaServicoResponseDTO;
 import com.alangodoy.studioApp.business.prestacoesServicos.dtos.out.receita.CategoriaResumo;
 import com.alangodoy.studioApp.business.prestacoesServicos.dtos.out.receita.ReceitaResponseDTO;
+import com.alangodoy.studioApp.infrastructure.enums.prestacaoServicos.StatusPedido;
 import com.alangodoy.studioApp.infrastructure.exception.ConflitException;
 import com.alangodoy.studioApp.infrastructure.exception.DataInvalidaException;
 import com.alangodoy.studioApp.infrastructure.infraPrestacaoServicos.entity.Pedido;
-import com.alangodoy.studioApp.infrastructure.enums.prestacaoServicos.StatusPedido;
 import com.alangodoy.studioApp.infrastructure.infraPrestacaoServicos.repository.PedidoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -87,7 +87,6 @@ public class FinanceiroService {
 
     public ReceitaResponseDTO consultarReceitaDoMes(int ano, int mes) {
 
-log.info("cheguei");
         // Validação do ano
         if (ano < 2000 || ano > LocalDate.now().getYear() + 1) {
             throw new ConflitException("Ano inválido");
@@ -99,14 +98,11 @@ log.info("cheguei");
 
         // Define o intervalo do mês (do dia 1 ao último dia)
         LocalDate inicioMes = LocalDate.of(ano, mes, 1);
-        log.info("estou aqui: {}", inicioMes);
+
         LocalDate fimMes = inicioMes.withDayOfMonth(inicioMes.lengthOfMonth());
-        log.info("estou aqui, inicio: {}, fim: {}", inicioMes,  fimMes);
-        // Calcula a receita para o mês
-        ReceitaResponseDTO receita = calcularReceitaServico(inicioMes, fimMes);
 
         // Retorna o DTO com os resultados
-        return receita;
+        return calcularReceitaServico(inicioMes, fimMes);
 
     }
 
@@ -193,20 +189,6 @@ log.info("cheguei");
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    /**
-     * Calcula a média de valor dos pedidos
-     *
-     * @return Média de valor dos pedidos não cancelados
-     */
-    public BigDecimal calcularMediaPedidos() {
-        long totalPedidos = pedidoRepository.countByStatusNot(StatusPedido.CANCELADO);
 
-        if (totalPedidos == 0) {
-            return BigDecimal.ZERO;
-        }
-
-        BigDecimal receitaTotal = calcularReceitaTotal();
-        return receitaTotal.divide(BigDecimal.valueOf(totalPedidos), 2, BigDecimal.ROUND_HALF_UP);
-    }
 
 }

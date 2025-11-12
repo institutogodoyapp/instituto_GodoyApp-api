@@ -160,10 +160,7 @@ public class AulaService {
         return aulaConverter.toDTOList(aulaRepository.findByDiaSemana(diaSemana.getValue() + 1));
     }
 
-    public List<AulaResponseDTO> buscarAulasComFiltro(AulaFilterDTO filtro) {
-        Specification<Aula> spec = AulaSpecification.comFiltro(filtro);
-        return aulaConverter.toDTOList(aulaRepository.findAll(spec));
-    }
+
 
     @Transactional
     public ReposicaoResponseDTO marcarReposicao(ReposicaoRequestDTO reposicaoDTO) {
@@ -264,9 +261,7 @@ log.info(String.valueOf(reposicao.getStatus()));
         reposicaoRepository.findByStatusAndNovaDataHoraBefore(
                 StatusReposicao.AGENDADA,
                 agora
-        ).forEach(reposicao -> {
-            alterarStatusReposicao(reposicao.getId(), StatusReposicao.REALIZADA);
-        });
+        ).forEach(reposicao -> alterarStatusReposicao(reposicao.getId(), StatusReposicao.REALIZADA));
     }
 
     public List<AulaResponseDTO> listarAulasPorAluno(Long alunoId) {

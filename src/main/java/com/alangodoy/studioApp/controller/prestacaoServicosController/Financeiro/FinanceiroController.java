@@ -3,7 +3,6 @@ package com.alangodoy.studioApp.controller.prestacaoServicosController.Financeir
 import com.alangodoy.studioApp.business.prestacoesServicos.dtos.out.CategoriaServicoResponseDTO;
 import com.alangodoy.studioApp.business.prestacoesServicos.dtos.out.receita.ReceitaResponseDTO;
 import com.alangodoy.studioApp.business.prestacoesServicos.services.FinanceiroService;
-import com.alangodoy.studioApp.business.prestacoesServicos.services.PedidoService;
 import com.alangodoy.studioApp.infrastructure.exception.ConcurrencyException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -24,7 +23,7 @@ import java.util.Map;
 public class FinanceiroController {
 
     private final FinanceiroService service;
-    private final PedidoService pedidoService;
+
 
     @GetMapping
     public ResponseEntity<ReceitaResponseDTO> calcularReceitaServicos(

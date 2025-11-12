@@ -3,7 +3,6 @@ package com.alangodoy.studioApp.business.loja.services;
 
 import com.alangodoy.studioApp.business.loja.dto.out.ReceitaMensalDTO;
 import com.alangodoy.studioApp.business.loja.dto.out.ReceitaResponseDTO;
-
 import com.alangodoy.studioApp.infrastructure.exception.ConflitException;
 import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundException;
 import com.alangodoy.studioApp.infrastructure.infraLoja.entity.ItemVenda;
@@ -20,7 +19,6 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 @Service
@@ -35,7 +33,7 @@ public class ReceitaLojaService {
         // Valida as datas fornecidas
         validateDates(inicio, fim);
 
-        // Converte as datas LocalDate para LocalDateTime para incluir todo o dia
+
         LocalDateTime inicioDateTime = inicio.atStartOfDay();
         LocalDateTime fimDateTime = fim.atTime(23, 59, 59);
 
@@ -50,8 +48,8 @@ public class ReceitaLojaService {
 
         try {
             // Usando BigDecimal para cálculos precisos (evitar problemas de arredondamento)
-            BigDecimal receitaTotal = new BigDecimal(calculateTotalRevenue(vendas));
-            BigDecimal custoTotal = new BigDecimal(calculateTotalCost(vendas));
+            BigDecimal receitaTotal = BigDecimal.valueOf(calculateTotalRevenue(vendas));
+            BigDecimal custoTotal =  BigDecimal.valueOf(calculateTotalCost(vendas));
             BigDecimal lucroTotal = receitaTotal.subtract(custoTotal);
 
             // Constrói e retorna o DTO com os valores calculados
@@ -86,11 +84,10 @@ public class ReceitaLojaService {
         LocalDate inicioMes = LocalDate.of(ano, mes, 1);
         LocalDate fimMes = inicioMes.withDayOfMonth(inicioMes.lengthOfMonth());
 
-        // Calcula a receita para o mês
-        ReceitaResponseDTO receita = calcularReceita(inicioMes, fimMes);
+        calcularReceita(inicioMes, fimMes);
 
         // Retorna o DTO com os resultados
-        return receita;
+        return calcularReceita(inicioMes, fimMes);
 
     }
 
@@ -176,11 +173,10 @@ public class ReceitaLojaService {
         LocalDate inicioMes = LocalDate.of(ano, mes, 1);
         LocalDate fimMes = inicioMes.withDayOfMonth(inicioMes.lengthOfMonth());
 
-        // Calcula a receita para o mês
-        ReceitaResponseDTO receita = calcularReceita(inicioMes, fimMes);
+
 
         // Retorna o DTO com os resultados
-        return receita;
+        return calcularReceita(inicioMes, fimMes);
     }
 
 

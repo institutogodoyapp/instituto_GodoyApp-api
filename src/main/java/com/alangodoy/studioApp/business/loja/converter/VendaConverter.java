@@ -1,15 +1,12 @@
 package com.alangodoy.studioApp.business.loja.converter;
 
-import com.alangodoy.studioApp.business.loja.dto.out.FornecedorResponseDTO;
 import com.alangodoy.studioApp.business.loja.dto.out.ItemVendaResponseDTO;
 import com.alangodoy.studioApp.business.loja.dto.out.VendaResponseDTO;
-import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Fornecedor;
 import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Venda;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 @Component

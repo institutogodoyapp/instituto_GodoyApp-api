@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @Builder
 public class ClienteResponseDTO {
 
-private Long id;
+    private Long id;
 
     private String nome;
     private String email;
@@ -21,9 +21,6 @@ private Long id;
     private LocalDate dataCadastro;
     private Double totalGasto;
     private Integer pedidosRealizados;
-
-
-
 
 
 }

@@ -60,14 +60,12 @@ public class ConteudoProgramaticoService {
 
         ConteudoProgramatico conteudo = conteudoMapper.toCPEntity(dto, instrumento);
         conteudo.setInstrumento(instrumento);
-log.info("proximo sera salvamento ");
+        log.info("proximo sera salvamento ");
         ConteudoProgramatico conteudoSalvo = conteudoRepository.save(conteudo);
         return conteudoMapper.toCPDTO(conteudoSalvo);
     }
 
-    /**
-     * Atualiza todo o conteúdo programático de um instrumento
-     */
+    @Transactional
     public ConteudoProgramaticoResponseDTO atualizarConteudoCompleto(Long instrumentoId, ConteudoProgramaticoRequestDTO dto) {
         Instrumento instrumento = buscarInstrumentoValido(instrumentoId);
         ConteudoProgramatico conteudoExistente = instrumento.getConteudoAtivo();
@@ -93,15 +91,13 @@ log.info("proximo sera salvamento ");
      */
     public DisciplinaResponseDTO adicionarDisciplina(DisciplinaRequestDTO disciplinaDTO) {
         ConteudoProgramatico conteudo = buscarConteudoPorInstrumentoId(disciplinaDTO.getInstrumentoId());
-        ProgressoDisciplina progressoDisciplina = new ProgressoDisciplina();
-        log.info("INiciando Disciplina adicional, conteudo= {} ", conteudo.getInstrumento());
+
         Disciplina disciplina = new Disciplina();
         disciplina.setNome(disciplinaDTO.getNome());
         disciplina.setDescricao(disciplinaDTO.getDescricao());
         disciplina.setOrdem(disciplinaDTO.getOrdem());
         disciplina.setConteudo(conteudo);
-        log.info("INiciando Disciplina adicional, disciplina= {} ", disciplina.getNome());
-        log.info("proximo sera salvamento ");
+
         Disciplina disciplinaSalva = disciplinaRepository.save(disciplina);
 
         progressoService.atualizarProgressoesComNovaDisciplina(disciplina, disciplinaDTO.getInstrumentoId());
@@ -129,7 +125,7 @@ log.info("proximo sera salvamento ");
     @Transactional
     public void inativarDisciplina(Long disciplinaId) {
         Disciplina disciplina = disciplinaRepository.findById(disciplinaId)
-                .orElseThrow(() -> new EntityNotFoundException("Conteúdo não encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Inativar disciplina, Conteúdo não encontrado"));
 
         disciplina.setAtivo(false);
 
@@ -142,7 +138,7 @@ log.info("proximo sera salvamento ");
     public List<DisciplinaResponseDTO> listarTodas() {
         return disciplinaRepository.findAll().stream()
                 .map(disciplinaConverter::toDisciplinaDTO)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // ========== OPERAÇÕES DE TÓPICOS ========== //
@@ -152,9 +148,9 @@ log.info("proximo sera salvamento ");
      */
     public TopicoResponseDTO adicionarTopico(Long disciplinaId, TopicoRequestDTO topicoDTO) {
 
-        log.info("fui chamada: {}", disciplinaId);
+
         Disciplina disciplina = disciplinaRepository.findById(disciplinaId)
-                .orElseThrow(() -> new ResourceNotFoundException("Disciplina não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Adicionar topico, Disciplina não encontrada"));
 
         Topico topico = new Topico();
         topico.setNome(topicoDTO.getNome());
@@ -202,7 +198,7 @@ log.info("proximo sera salvamento ");
     public List<TopicoResponseDTO> listarPorDisciplina(Long disciplinaId) {
         return topicoRepository.findByDisciplinaId(disciplinaId).stream()
                 .map(topicoConverter::toTopicoDTO)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // ========== CONSULTAS ========== //
@@ -222,13 +218,14 @@ log.info("proximo sera salvamento ");
 
         return conteudoMapper.toCPDTO(conteudoAtivo);
     }
+
     /**
      * Lista todos os conteúdos programáticos (para administração)
      */
     public List<ConteudoProgramaticoResponseDTO> listarTodosConteudos() {
         return conteudoRepository.findAll().stream()
                 .map(conteudoMapper::toCPDTO)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // ========== MÉTODOS PRIVADOS ========== //
@@ -316,7 +313,7 @@ log.info("proximo sera salvamento ");
     }
 
 
-   @Transactional
+    @Transactional
     public void inativarConteudo(Long conteudoId) {
         ConteudoProgramatico conteudo = conteudoRepository.findById(conteudoId)
                 .orElseThrow(() -> new EntityNotFoundException("Conteúdo não encontrado"));

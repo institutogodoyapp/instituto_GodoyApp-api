@@ -17,7 +17,7 @@ import java.time.LocalDate;
 public class ClienteConverter {
 
     private final PedidoService pedidoService;
-  private final ClienteRepository clienteRepository;
+
 
 
     public ClienteResponseDTO toDTO(Cliente cliente) {

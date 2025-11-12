@@ -21,7 +21,7 @@ import java.util.List;
 public class MensalidadeController {
 
     private final MensalidadeService mensalidadeService;
-    private final MensalidadeConverter mensalidadeConverter;
+
 
     @PostMapping("/mensalidade/atualizar-mensalidades")
     public ResponseEntity<Void> atualizarMensalidades(@RequestParam BigDecimal novoValor) {

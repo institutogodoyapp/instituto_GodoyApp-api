@@ -3,10 +3,7 @@ package com.alangodoy.studioApp.infrastructure.infraEscola.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.DayOfWeek;
 import java.time.LocalTime;
-import java.util.List;
-import java.util.Set;
 
 @Entity
 @Table(name = "config_agenda")

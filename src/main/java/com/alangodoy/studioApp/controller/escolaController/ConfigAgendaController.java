@@ -3,7 +3,6 @@ package com.alangodoy.studioApp.controller.escolaController;
 import com.alangodoy.studioApp.business.escola.dto.out.AgendaConfigDTO;
 import com.alangodoy.studioApp.business.escola.services.ConfigAgendaService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

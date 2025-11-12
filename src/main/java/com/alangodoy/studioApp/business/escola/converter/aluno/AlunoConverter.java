@@ -84,6 +84,7 @@ public class AlunoConverter {
     }
 
     public void updateAlunoDTO(AlunoResponseDTO dto, Aluno entity) {
+
         dto.setNome(entity.getNome());
         dto.setCpf(entity.getCpf());
         dto.setEmail(entity.getEmail());

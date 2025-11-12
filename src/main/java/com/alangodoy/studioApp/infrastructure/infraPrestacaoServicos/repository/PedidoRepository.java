@@ -21,7 +21,7 @@ import java.util.Optional;
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
     List<Pedido> findByClienteId(Long clienteId);
-  //  List<Pedido> findByStatus(StatusPedido status);
+
 
 
     // Método para contar pedidos com status diferente do especificado

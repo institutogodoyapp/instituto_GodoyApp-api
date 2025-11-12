@@ -77,11 +77,8 @@ public class ReceitaService {
         LocalDate inicioMes = LocalDate.of(ano, mes, 1);
         LocalDate fimMes = inicioMes.withDayOfMonth(inicioMes.lengthOfMonth());
 
-        // Calcula a receita para o mês
-        ReceitaEscolaResponseDTO receita = calcularReceita(inicioMes, fimMes);
-
         // Retorna o DTO com os resultados
-        return receita;
+        return  calcularReceita(inicioMes, fimMes);
 
     }
 

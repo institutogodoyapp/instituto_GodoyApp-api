@@ -11,24 +11,22 @@ import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Professor;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.InstrumentoRepository;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.ProfessorRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ProfessorService {
 
-    @Autowired
-    private ProfessorRepository professorRepository;
-    @Autowired
-    private ProfessorConverter professorConverter;
-    @Autowired
-    private InstrumentoRepository instrumentoRepository;
+
+    private final ProfessorRepository professorRepository;
+    private final ProfessorConverter professorConverter;
+    private final InstrumentoRepository instrumentoRepository;
 
 
     @Transactional
@@ -123,12 +121,11 @@ public class ProfessorService {
         // Validação especial para nome único
         if (updates.containsKey("nome")) {
             String novoNome = (String) updates.get("nome");
-            if (!professor.getNome().equals(novoNome)) {
-                if (professorRepository.existsByNomeAndAtivoTrue(novoNome)) {
+            if (!professor.getNome().equals(novoNome) && professorRepository.existsByNomeAndAtivoTrue(novoNome)) {
                     throw new ConflitException("Já existe este nome");
                 }
             }
-        }
+
 
         try {
             EntityUpdate.updatePartialEntity(professor, updates);

@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -82,7 +81,7 @@ public class RelatorioAulaService {
 
         return relatorios.stream()
                 .map(relatorioAulaConverter::toDTO)
-                .collect(Collectors.toList());
+               .toList();
     }
 
     @Transactional

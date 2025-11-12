@@ -13,7 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class VendaResponseDTO {
-private Long id;
+    private Long id;
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
     private LocalDateTime data;
     private Double valorTotal;

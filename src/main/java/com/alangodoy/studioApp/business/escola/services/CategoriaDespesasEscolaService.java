@@ -65,12 +65,11 @@ public class CategoriaDespesasEscolaService {
         // Validação especial para nome único
         if (updates.containsKey("nome")) {
             String novoNome = (String) updates.get("nome");
-            if (!categoria.getNome().equals(novoNome)) {
-                if (categoriaRepository.existsByNomeAndAtivoTrue(novoNome)) {
+            if (!categoria.getNome().equals(novoNome) && categoriaRepository.existsByNomeAndAtivoTrue(novoNome)) {
                     throw new ConflitException("Já existe uma categoria com este nome");
                 }
             }
-        }
+
 
         try {
             EntityUpdate.updatePartialEntity(categoria, updates);

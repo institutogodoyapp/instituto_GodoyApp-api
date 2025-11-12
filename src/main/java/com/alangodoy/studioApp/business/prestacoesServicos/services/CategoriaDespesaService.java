@@ -38,7 +38,7 @@ public class CategoriaDespesaService {
     @Transactional
     public CategoriaDespesaResponseDTO atualizarCategoriaDespesa(Long id, CategoriaDespesaRequestDTO categoriaDTO) {
         CategoriaDespesa categoria = categoriaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Categoria não encontrada"));
+                .orElseThrow(() -> new RuntimeException("Atualizar categoria: Categoria não encontrada"));
 
         categoria.setNome(categoriaDTO.getNome());
         categoria.setDescricao(categoriaDTO.getDescricao());
@@ -77,12 +77,11 @@ public class CategoriaDespesaService {
         // Validação especial para nome único
         if (updates.containsKey("nome")) {
             String novoNome = (String) updates.get("nome");
-            if (!categoria.getNome().equals(novoNome)) {
-                if (categoriaRepository.existsByNomeAndAtivoTrue(novoNome)) {
+            if (!categoria.getNome().equals(novoNome) && categoriaRepository.existsByNomeAndAtivoTrue(novoNome)) {
                     throw new ConflitException("Já existe uma categoria com este nome");
                 }
             }
-        }
+
 
         try {
             EntityUpdate.updatePartialEntity(categoria, updates);

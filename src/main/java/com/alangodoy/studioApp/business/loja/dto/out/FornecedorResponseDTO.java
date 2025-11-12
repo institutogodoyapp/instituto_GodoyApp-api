@@ -12,11 +12,11 @@ import lombok.*;
 @Builder
 public class FornecedorResponseDTO {
 
-        @Id
-        @GeneratedValue(strategy = GenerationType.IDENTITY)
-        private Long id;
-        private String nome;
-        private Integer produtosEmEstoque;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String nome;
+    private Integer produtosEmEstoque;
 
 
 }

@@ -45,7 +45,7 @@ public class PedidoService {
 
     public PedidoResponseDTO criarPedido(PedidoResquestDTO dto) {
         Pedido pedido = new Pedido();
-        ClienteResponseDTO dtoCliente = new ClienteResponseDTO();
+
         Cliente cliente = clienteRepository.findById(dto.getClienteId()).
                 orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado"));
 
@@ -123,7 +123,7 @@ public class PedidoService {
         log.info("Pedidos: {}", pedidos);
         return pedidos.stream()
                 .map(converter::toDTO)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public PedidoResponseDTO listarPorId(Long id) {
@@ -171,32 +171,28 @@ public Integer getPedidosRealizados(Long clienteId) {
         updates.remove("dataPedido");
         updates.remove("clienteId");
         updates.remove("valorTotal");
-
+String previsaoEntregaKey = "previsaoEntrega";
         // Converter campos específicos manualmente
-        if (updates.containsKey("previsaoEntrega")) {
-            Object previsao = updates.get("previsaoEntrega");
+        if (updates.containsKey(previsaoEntregaKey)) {
+            Object previsao = updates.get(previsaoEntregaKey);
             if (previsao instanceof String) {
                 try {
                     LocalDate previsaoEntrega = LocalDate.parse((String) previsao);
                     pedido.setPrevisaoEntrega(previsaoEntrega);
-                    updates.remove("previsaoEntrega"); // Remove para não processar duas vezes
+                    updates.remove(previsaoEntregaKey); // Remove para não processar duas vezes
                 } catch (Exception e) {
                     throw new IllegalArgumentException("Formato de data inválido: " + previsao);
                 }
             }
         }
-
-        if (updates.containsKey("observacao")) {
-            Object observacao = updates.get("observacao");
+String observacaoKey = "observacao";
+        if (updates.containsKey(observacaoKey)) {
+            Object observacao = updates.get(observacaoKey);
             if (observacao instanceof String) {
                 pedido.setObservacao((String) observacao);
-                updates.remove("observacao");
+                updates.remove(observacaoKey);
             }
         }
-
-        log.info("Previsão Entrega após conversão: {}", pedido.getPrevisaoEntrega());
-        log.info("Observação após conversão: {}", pedido.getObservacao());
-
         // Se sobraram outros campos permitidos, processa normalmente
         try {
             if (!updates.isEmpty()) {
@@ -215,9 +211,8 @@ public Integer getPedidosRealizados(Long clienteId) {
     private String gerarNumeroPedido() {
         String data = LocalDate.now().format(DateTimeFormatter.ofPattern("ddMMyy"));
         String random = String.valueOf((int) (Math.random() * 9000) + 1000); // 1000-9999
-        String numeroPedido = "PED" + data + random;
 
-       return numeroPedido;
+       return  "PED" + data + random;
     }
 
 

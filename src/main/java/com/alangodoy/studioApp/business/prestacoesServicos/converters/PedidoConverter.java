@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -39,7 +38,7 @@ public class PedidoConverter {
 
             return itens.stream()
                     .map(this::converterItem)
-                    .collect(Collectors.toList());
+                    .toList();
         }
 
         private ItemPedidoResponseDTO converterItem(ItemPedido item) {
@@ -53,17 +52,4 @@ public class PedidoConverter {
                     .pedidoId(item.getPedido().getId())
                     .build();
         }
-
-
-
-
-    
-
- /*   public Pedido toEntity(PedidoDTO dto) {
-        Pedido pedido = new Pedido();
-        // Mapear campos
-        return pedido;
-    }
-
-  */
 }

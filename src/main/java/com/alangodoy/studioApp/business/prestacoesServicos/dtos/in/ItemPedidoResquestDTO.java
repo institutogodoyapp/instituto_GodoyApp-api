@@ -1,7 +1,6 @@
 package com.alangodoy.studioApp.business.prestacoesServicos.dtos.in;
 
 
-import com.alangodoy.studioApp.infrastructure.infraPrestacaoServicos.entity.Pedido;
 import lombok.*;
 
 import java.math.BigDecimal;

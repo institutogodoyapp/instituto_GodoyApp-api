@@ -56,7 +56,7 @@ public class ProdutoService {
     @Transactional(readOnly = true)
     public ProdutoResponseDTO buscarPorId(Long id) {
         Produto produto = produtoRepository.findByIdAndAtivoTrue(id)
-                .orElseThrow(() -> new ConflitException("Produto não encontrado ou inativo"));
+                .orElseThrow(() -> new ConflitException("Busca por id, Produto não encontrado ou inativo"));
         return produtoConverter.toDTO(produto);
     }
 
@@ -94,19 +94,19 @@ public class ProdutoService {
 
         if (updates.containsKey("nome")) {
             String novoNome = (String) updates.get("nome");
-            if (!produto.getNome().equals(novoNome)) {
-                if (produtoRepository.existsByNome(novoNome)) {
+            if (!produto.getNome().equals(novoNome) && produtoRepository.existsByNome(novoNome)) {
                     throw new ConflitException("Já existe uma aluno com este nome");
                 }
             }
-        }
 
-        if (updates.containsKey("fornecedorId")) {
-            Long fornecedorId = Long.valueOf(updates.get("fornecedorId").toString());
+        String idFornecedor = "fornecedorId";
+
+        if (updates.containsKey(idFornecedor)) {
+            Long fornecedorId = Long.valueOf(updates.get(idFornecedor).toString());
             Fornecedor fornecedor = fornecedorRepository.findById(fornecedorId)
                     .orElseThrow(() -> new ResourceNotFoundException("Instrumento não encontrado"));
             produto.setFornecedor(fornecedor);
-            updates.remove("fornecedorId");
+            updates.remove(idFornecedor);
         }
 
         try {

@@ -1,6 +1,5 @@
 package com.alangodoy.studioApp.controller.escolaController;
 
-import com.alangodoy.studioApp.business.escola.dto.in.aluno.AulaFilterDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.aluno.AulaResponseDTO;
 import com.alangodoy.studioApp.business.escola.services.AulaService;
 import lombok.RequiredArgsConstructor;
@@ -83,9 +82,6 @@ public class AulaController {
         return ResponseEntity.ok(aulaService.buscarAulasPorDiaSemana(diaSemana));
     }
 
-    @GetMapping("/filtro")
-    public ResponseEntity<List<AulaResponseDTO>> buscarComFiltro(@RequestBody AulaFilterDTO filtro) {
-        return ResponseEntity.ok(aulaService.buscarAulasComFiltro(filtro));
-    }
+
 }
 

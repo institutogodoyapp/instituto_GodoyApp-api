@@ -17,7 +17,7 @@ public class ServicoMusicalResquestDTO {
     private Long categoriaId;
     private String observacao;
     private Boolean ativo;
-  //  private TipoServico tipo;
+
 
     // Getters e Setters
 }

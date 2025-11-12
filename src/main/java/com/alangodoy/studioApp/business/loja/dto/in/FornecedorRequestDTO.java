@@ -4,6 +4,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.*;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -12,13 +13,12 @@ import lombok.*;
 public class FornecedorRequestDTO {
 
 
-
-        @Id
-        @GeneratedValue(strategy = GenerationType.IDENTITY)
-        private Long id;
-        private String nome;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String nome;
     private Integer produtosEmEstoque = 0;
 
 
-    }
+}
 

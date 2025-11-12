@@ -1,6 +1,5 @@
 package com.alangodoy.studioApp.business.escola.services;
 
-import com.alangodoy.studioApp.business.escola.converter.progresso.ProgressoAlunoResumoConverter;
 import com.alangodoy.studioApp.business.escola.converter.progresso.ProgressoConverter;
 import com.alangodoy.studioApp.business.escola.dto.out.progresso.ProgressoAlunoResponseDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.progresso.ProgressoDetalhadoResponseDTO;
@@ -39,10 +38,6 @@ public class ProgressoService {
     private final AlunoRepository alunoRepository;
     private final InstrumentoRepository instrumentoRepository;
     private final ProgressoConverter progressoConverter;
-    private final ProgressoAlunoResumoConverter progressoAlunoResumoConverter;
-    private final DisciplinaRepository disciplinaRepository;
-    private final TopicoRepository topicoRepository;
-    private final ProgressoAlunoRepository progressoRepository;
 
 
 
