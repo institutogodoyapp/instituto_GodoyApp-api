@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: instituto-app
+  datasource:
+    url: jdbc:postgresql://localhost:5432/alangodoy
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.springframework.web: DEBUG
+    org.springframework.security: DEBUG
+    com.sua.empresa.escola: DEBUG
+    org.hibernate: INFO
+    org.springframework.web.cors: TRACE  # ← ADICIONE ESTA LINHA
+    org.springframework.web.filter.CorsFilter: DEBUG
+    org.springframework.data.jpa.repository.query: INFO
+    org.springframework.orm.jpa: INFO
+    org.springframework: INFO
+    com.alangodoy: DEBUG
+
+server:
+  port: 8080
+
+jwt:
+  secret: 9pfAAcRjxoDNt4zsLPPLk/X+xcbDiaKUw43RDHtckDY=
+
+
+---
+spring:
+  config:
+    activate:
+      on-profile: production
+    jpa:
+      show-sql: false

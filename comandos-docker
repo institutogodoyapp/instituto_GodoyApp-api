@@ -1,0 +1,7 @@
+docker network create escola-network
+
+docker run --name escoladb -p 5432:5432 -e
+POSTGRES_PASSWORD=postgres -e POSTGRES_USER=postgres -e
+POSTGRES_DB=alangodoy --network escola-network postgres:16.3
+
+docker run --name pgadmin4 -p 15432:80 -e PGADMIN_DEFAULT_EMAIL=a.luiz.almeida2016@bol.com.br -e PGADMIN_DEFAULT_PASSWORD=418740 --network escola-network dpage/pgadmin4
