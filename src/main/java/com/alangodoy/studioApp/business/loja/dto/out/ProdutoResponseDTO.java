@@ -2,6 +2,7 @@ package com.alangodoy.studioApp.business.loja.dto.out;
 
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Getter
@@ -14,8 +15,8 @@ public class ProdutoResponseDTO {
     private Long id;
     private String nome;
     private String descricao;
-    private Double custo;
-    private Double precoVenda;
+    private BigDecimal custo;
+    private BigDecimal precoVenda;
     private Integer quantidadeEstoque;
     private Long fornecedorId;
     private LocalDate dataCadastro;

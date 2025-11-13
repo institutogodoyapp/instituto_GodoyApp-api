@@ -53,6 +53,7 @@ public class ProfessorController {
 
 
 
+
     @PutMapping("/{id}/update")
     public ResponseEntity<Void> atualizarProfessorPorId(@PathVariable Long id,
                                                       @RequestBody ProfessorRequestDTO dto){

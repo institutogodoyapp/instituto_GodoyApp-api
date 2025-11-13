@@ -48,8 +48,8 @@ public class ReceitaLojaService {
 
         try {
             // Usando BigDecimal para cálculos precisos (evitar problemas de arredondamento)
-            BigDecimal receitaTotal = BigDecimal.valueOf(calculateTotalRevenue(vendas));
-            BigDecimal custoTotal =  BigDecimal.valueOf(calculateTotalCost(vendas));
+            BigDecimal receitaTotal = calculateTotalRevenue(vendas);
+            BigDecimal custoTotal =  calculateTotalCost(vendas);
             BigDecimal lucroTotal = receitaTotal.subtract(custoTotal);
 
             // Constrói e retorna o DTO com os valores calculados
@@ -103,28 +103,28 @@ public class ReceitaLojaService {
     }
 
 
-    private double calculateTotalRevenue(List<Venda> vendas) {
+    private BigDecimal calculateTotalRevenue(List<Venda> vendas) {
         return vendas.stream()
-                .mapToDouble(Venda::getValorTotal) // Extrai o valor total de cada venda
-                .sum(); // Soma todos os valores
+                .map(Venda::getValorTotal) // Extrai o valor total de cada venda
+                .reduce(BigDecimal.ZERO, BigDecimal::add); // Soma todos os valores
     }
 
 
-    private double calculateTotalCost(List<Venda> vendas) {
+    private BigDecimal calculateTotalCost(List<Venda> vendas) {
         return vendas.stream()
-                .flatMap(venda -> venda.getItens().stream()) // Transforma cada venda em stream de itens
-                .mapToDouble(this::calculateItemCost) // Calcula o custo de cada item
-                .sum(); // Soma todos os custos
+                .flatMap(venda -> venda.getItens().stream())
+                .map(this::calculateItemCost) // Mude para map (não mapToDouble)
+                .reduce(BigDecimal.ZERO, BigDecimal::add); // Use reduce para somar
     }
 
 
-    private double calculateItemCost(ItemVenda item) {
+    private BigDecimal calculateItemCost(ItemVenda item) {
         Long produtoId = item.getProduto().getId();
         // Busca o produto (incluindo deletados)
         Optional<Produto> produtoOpt = produtoRepository.findByIdIncludingDeleted(produtoId);
 
         // Calcula o custo ou lança exceção se produto não existir
-        return produtoOpt.map(produto -> produto.getCusto() * item.getQuantidade())
+        return produtoOpt.map(produto -> produto.getCusto().multiply(BigDecimal.valueOf(item.getQuantidade()))  )
                 .orElseThrow(() -> new ResourceNotFoundException(
                         String.format("Produto com ID %d não encontrado (mesmo incluindo deletados)", produtoId)
                 ));

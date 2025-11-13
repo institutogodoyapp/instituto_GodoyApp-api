@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -20,6 +21,7 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
     @Query("SELECT COALESCE(SUM(p.valorTotal), 0) FROM Pedido p WHERE p.cliente.id = :clienteId AND p.status = 'ENTREGUE'")
     Double calcularTotalGasto(@Param("clienteId") Long clienteId);
 
-
+    @Query("SELECT c FROM Cliente c WHERE c.ativo = true")
+    List<Cliente> findAllAndAtivoTrue();
 }
 

@@ -63,6 +63,14 @@ public class InstrumentoService {
         return instrumentoConverter.toDTOList(instrumentoRepository.findByTipo(categoria));
     }
 
+    public List<InstrumentoResponseDTO> byProfessorId (Long idProfessor) {
+        List<Instrumento> instrumentos = instrumentoRepository.findInstrumentosByProfessorId(idProfessor);
+        return instrumentos.stream()
+                           .map(instrumentoConverter::toInstrumentoDTO)
+                           .toList();
+
+    }
+
 
     public List<InstrumentoResponseDTO> listarTodos() {
         // Busca todos os instrumentos do banco

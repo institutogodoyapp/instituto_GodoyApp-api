@@ -142,6 +142,7 @@ public class DespesaService {
     public DespesaResponseDTO atualizarParcialmente(Long id, Map<String, Object> updates) {
         Despesa despesas = despesaServiceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada"));
+
         String valorKey = "valor";
         if (updates.containsKey(valorKey)) {
             Object valorObtido = updates.get(valorKey);

@@ -42,6 +42,7 @@ public class ReceitaService {
 
         List<CategoriaResumo> despesaPorCategoria = despesaService.calcularTotalPorTodasCategorias(inicio, fim);
 
+
         // Cria DTO com os resultados
         ReceitaEscolaResponseDTO receitaDTO = new ReceitaEscolaResponseDTO();
         receitaDTO.setReceitaTotal(receitaTotal.doubleValue());

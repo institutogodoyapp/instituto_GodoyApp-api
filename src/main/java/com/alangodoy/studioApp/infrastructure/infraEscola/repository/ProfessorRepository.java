@@ -34,6 +34,8 @@ public interface ProfessorRepository extends JpaRepository<Professor, Long> {
         @EntityGraph(attributePaths = {"instrumento"})
         Page<Professor> findAll(Pageable pageable);
 
+
+
         // Busca professores ativos que ensinam um instrumento específico
         @Query("SELECT p FROM Professor p JOIN p.instrumentos i WHERE i.id = :instrumentoId AND p.ativo = true")
         List<Professor> findByInstrumentoIdAndAtivoTrue(@Param("instrumentoId") Long instrumentoId);

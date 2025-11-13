@@ -36,6 +36,13 @@ public class InstrumentoController {
         return ResponseEntity.ok(instrumentoService.listarPorTipo(categoria));
     }
 
+    @GetMapping("/professorId/{id}")
+    public ResponseEntity<List<InstrumentoResponseDTO>> listarIsntrumentosPorProfessorId(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(instrumentoService.byProfessorId(id));
+    }
+
+
     @GetMapping
     public ResponseEntity<List<InstrumentoResponseDTO>> listarTodosInstrumentos() {
         return ResponseEntity.ok(instrumentoService.listarTodos());

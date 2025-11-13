@@ -130,9 +130,9 @@ public class AlunoService {
         if (updates.containsKey("nome")) {
             String novoNome = (String) updates.get("nome");
             if (!aluno.getNome().equals(novoNome) && alunoRepository.existsByNome(novoNome)) {
-                    throw new ConflitException("Já existe uma aluno com este nome");
-                }
+                throw new ConflitException("Já existe uma aluno com este nome");
             }
+        }
 
         String instrumentoKey = "instrumentoId";
         // Tratamento especial para instrumentoId
@@ -143,7 +143,7 @@ public class AlunoService {
             aluno.setInstrumento(instrumento);
             updates.remove(instrumentoKey); // Remove para não tentar atualizar via reflection
         }
-String diaSemanaKey = "diaSemanaAula";
+        String diaSemanaKey = "diaSemanaAula";
         String horarioKey = "horarioAula";
         // Tratamento especial para diaSemanaAula e horarioAula - aplica a TODAS as aulas
         if ((updates.containsKey(diaSemanaKey) || updates.containsKey(horarioKey))
@@ -247,7 +247,6 @@ String diaSemanaKey = "diaSemanaAula";
             throw new ConflitException("O professor já tem aula agendada neste dia e horário");
         }
     }
-
 
 
     private void criarRecorrenciaDeAulas(Aluno aluno, Professor professor, DayOfWeek diaSemana, LocalTime horarioAula) {

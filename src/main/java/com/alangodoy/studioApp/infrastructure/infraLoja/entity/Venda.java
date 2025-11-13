@@ -3,6 +3,7 @@ package com.alangodoy.studioApp.infrastructure.infraLoja.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +28,7 @@ public class Venda {
     private List<ItemVenda> itens = new ArrayList<>();
 
     @Column(nullable = false)
-    private Double valorTotal;
+    private BigDecimal valorTotal;
 
     @Column(nullable = false)
     private String clienteNome;

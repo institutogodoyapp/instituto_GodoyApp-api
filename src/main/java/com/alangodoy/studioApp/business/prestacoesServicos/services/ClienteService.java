@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 
 @Service
@@ -60,7 +61,7 @@ public class ClienteService {
     @Transactional(readOnly = true)
     public List<ClienteResponseDTO> listarTodos() {
 
-        List<Cliente> clientes = clienteRepository.findAll();
+        List<Cliente> clientes = clienteRepository.findAllAndAtivoTrue();
         return clientes.stream()
                 .map(cliente -> {
                     Double valorAdquirido = getTotalGasto(cliente.getId());
@@ -140,10 +141,11 @@ public class ClienteService {
      */
     @Transactional
     public void deletar(Long id) {
-        if (!clienteRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Cliente não encontrado com ID: " + id);
-        }
-        clienteRepository.deleteById(id);
+        Cliente cliente = clienteRepository.findById(id).
+                orElseThrow(() ->  new ResourceNotFoundException("Cliente não encontrado com ID: " + id));
+
+        cliente.setAtivo(false);
+
     }
 
     @Transactional

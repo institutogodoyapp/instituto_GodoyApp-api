@@ -7,23 +7,22 @@ import com.alangodoy.studioApp.business.loja.dto.out.FornecedorResponseDTO;
 import com.alangodoy.studioApp.business.loja.dto.out.MetricaDeEstoqueDTO;
 import com.alangodoy.studioApp.business.loja.dto.out.ProdutoResponseDTO;
 import com.alangodoy.studioApp.infrastructure.EntityUpdate;
+import com.alangodoy.studioApp.infrastructure.MonetaryConverter;
 import com.alangodoy.studioApp.infrastructure.enums.loja.TipoMovimentacao;
 import com.alangodoy.studioApp.infrastructure.exception.ConflitException;
 import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundException;
 import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Fornecedor;
 import com.alangodoy.studioApp.infrastructure.infraLoja.entity.MovimentacaoEstoque;
 import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Produto;
-import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Specification.ProdutoFiltro;
-import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Specification.ProdutoSpecification;
 import com.alangodoy.studioApp.infrastructure.infraLoja.repository.FornecedorRepository;
 import com.alangodoy.studioApp.infrastructure.infraLoja.repository.MovimentacaoEstoqueRepository;
 import com.alangodoy.studioApp.infrastructure.infraLoja.repository.ProdutoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -62,30 +61,16 @@ public class ProdutoService {
 
     @Transactional
     public ProdutoResponseDTO salvar(ProdutoRequestDTO dto) {
-        try {
+
             Fornecedor fornecedor = buscarAtualizarFornecedor(dto.getFornecedorId());
 
-            Produto produto = new Produto();
-            produto.setNome(dto.getNome());
-            produto.setDescricao(dto.getDescricao());
-            produto.setSku(dto.getSku());
-            produto.setCusto(dto.getCusto());
-            produto.setPrecoVenda(dto.getPrecoVenda());
-            produto.setQuantidadeEstoque(dto.getQuantidadeEstoque());
-            produto.setEstoqueMinimo(dto.getEstoqueMinimo());
-            produto.setAtivo(true);
-            produto.setFornecedor(fornecedor);
+            Produto produto = produtoConverter.toEntity(dto, fornecedor);
             produto.setDataCadastro(LocalDate.now());
-
-
             produto = produtoRepository.save(produto);
 
             return produtoConverter.toDTO(produto);
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw e;
-        }
+
     }
 
     public ProdutoResponseDTO atualizarParcialmente(Long id, Map<String, Object> updates) {
@@ -98,6 +83,32 @@ public class ProdutoService {
                     throw new ConflitException("Já existe uma aluno com este nome");
                 }
             }
+
+        String valorKey = "precoVenda";
+        if (updates.containsKey(valorKey)) {
+            Object valorObtido = updates.get(valorKey);
+            try {
+
+                BigDecimal valor = MonetaryConverter.convertSafely(valorObtido);
+                produto.setPrecoVenda(valor);
+                updates.remove(valorKey);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Formato inválido para precoVenda: " + valorObtido);
+            }
+        }
+
+        String valorKeyCusto = "custo";
+        if (updates.containsKey(valorKeyCusto)) {
+            Object valorObtido = updates.get(valorKeyCusto);
+            try {
+
+                BigDecimal valor = MonetaryConverter.convertSafely(valorObtido);
+                produto.setCusto(valor);
+                updates.remove(valorKey);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Formato inválido para precoVenda: " + valorObtido);
+            }
+        }
 
         String idFornecedor = "fornecedorId";
 
@@ -175,18 +186,6 @@ public class ProdutoService {
         movimentacaoRepository.save(movimentacao);
     }
 
-    @Transactional
-    public void reativarProduto(Long id) {
-        Produto produto = produtoRepository.findById(id)
-                .orElseThrow(() -> new ConflitException("Produto não encontrado"));
-
-        if (produto.isAtivo()) {
-            throw new ConflitException("Produto já está ativo");
-        }
-
-        produto.setAtivo(true);
-        produtoRepository.save(produto);
-    }
 
     @Transactional
     public ProdutoResponseDTO atualizarProduto(Long id, ProdutoRequestDTO produtoDTO) {
@@ -202,35 +201,10 @@ public class ProdutoService {
         return produtoConverter.toDTO(produtoExistente);
     }
 
-    public List<ProdutoResponseDTO> pesquisarProdutos(ProdutoFiltro filtro) {
-        Specification<Produto> spec = Specification.where(null);
-
-        if (filtro.getNome() != null && !filtro.getNome().isEmpty()) {
-            spec = spec.and(ProdutoSpecification.comNomeSemelhante(filtro.getNome()));
-        }
-
-        if (filtro.getPrecoMin() != null) {
-            spec = spec.and(ProdutoSpecification.comPrecoVendaMaiorQue(filtro.getPrecoMin()));
-        }
-
-        if (filtro.getPrecoMax() != null) {
-            spec = spec.and(ProdutoSpecification.comPrecoVendaMenorQue(filtro.getPrecoMax()));
-        }
-
-        if (filtro.getComEstoque() != null && filtro.getComEstoque()) {
-            spec = spec.and(ProdutoSpecification.comEstoqueDisponivel());
-        }
-
-        return produtoRepository.findAll(spec).stream()
-                .map(produtoConverter::toDTO)
-                .toList();
-    }
-
     public FornecedorResponseDTO cadastrarFornecedor(FornecedorRequestDTO dto) {
         Fornecedor fornecedor = new Fornecedor();
         fornecedor.setNome(dto.getNome());
-        fornecedor.setProdutosEmEstoque(dto.getProdutosEmEstoque() == null ? dto.getProdutosEmEstoque() : 0);
-
+        fornecedor.setProdutosEmEstoque(dto.getProdutosEmEstoque() != null ? dto.getProdutosEmEstoque() : 0);
         Fornecedor fornecedorSalvo = fornecedorRepository.save(fornecedor);
         return produtoConverter.toFornecedorDTO(fornecedorSalvo);
     }

@@ -3,6 +3,7 @@ package com.alangodoy.studioApp.infrastructure.infraLoja.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,10 +27,10 @@ public class Produto {
     private String descricao;
 
     @Column(nullable = false)
-    private Double custo;
+    private BigDecimal custo;
 
     @Column(nullable = false)
-    private Double precoVenda;
+    private BigDecimal precoVenda;
 
     @Column(nullable = false)
     private Integer quantidadeEstoque;

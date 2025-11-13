@@ -3,6 +3,8 @@ package com.alangodoy.studioApp.infrastructure.infraLoja.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Setter
 @Getter
 @AllArgsConstructor
@@ -28,20 +30,20 @@ public class ItemVenda {
     private String produtoNome;
 
     @Column(nullable = false)
-    private Double produtoCusto;
+    private BigDecimal produtoCusto;
 
     @Column(nullable = false)
-    private Double produtoPrecoVenda;
+    private BigDecimal produtoPrecoVenda;
 
 
     @Column(nullable = false)
     private Integer quantidade;
 
     @Column(nullable = false)
-    private Double precoUnitario;
+    private BigDecimal precoUnitario;
 
     @Column(nullable = false)
-    private Double subtotal;
+    private BigDecimal subtotal;
 
     @PrePersist
     @PreUpdate
@@ -60,7 +62,7 @@ public class ItemVenda {
 
         // Garante que subtotal seja sempre calculado
         if (this.precoUnitario != null && this.quantidade != null) {
-            this.subtotal = this.precoUnitario * this.quantidade;
+            this.subtotal = this.precoUnitario.multiply(BigDecimal.valueOf(this.quantidade));
         } else {
             throw new IllegalStateException("Não foi possível calcular subtotal: precoUnitario ou quantidade estão nulos");
         }

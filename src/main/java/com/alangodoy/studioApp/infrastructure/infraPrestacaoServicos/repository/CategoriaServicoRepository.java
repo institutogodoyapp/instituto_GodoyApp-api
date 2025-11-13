@@ -22,7 +22,8 @@ public interface CategoriaServicoRepository extends JpaRepository<CategoriaServi
 
     @Query("SELECT c, (COUNT(s) > 0) " +
             "FROM CategoriaServico c " +
-            "LEFT JOIN ServicoMusical s ON s.categoria.id = c.id " +
+            "LEFT JOIN ServicoMusical s ON s.categoria.id = c.id AND s.ativo = true " +
+            "WHERE c.ativo = true " +
             "GROUP BY c")
     List<Object[]> findAllWithServicoFlag();
 }

@@ -6,6 +6,7 @@ import com.alangodoy.studioApp.infrastructure.enums.escola.InstrumentoTipo;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -30,6 +31,11 @@ public interface InstrumentoRepository extends JpaRepository<Instrumento, Long> 
    // Consulta incluindo inativos
    @EntityGraph(attributePaths = {"alunos"})
    List<Instrumento> findByTipo(InstrumentoTipo tipo);
+
+   // Buscar apenas os instrumentos de um professor
+   @Query("SELECT p.instrumentos FROM Professor p WHERE p.id = :professorId")
+   List<Instrumento> findInstrumentosByProfessorId(@Param("professorId") Long professorId);
+
 
    // Busca instrumento ativo com conteúdo completo
    @EntityGraph(attributePaths = {

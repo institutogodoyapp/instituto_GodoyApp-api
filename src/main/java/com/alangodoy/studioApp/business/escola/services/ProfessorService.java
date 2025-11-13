@@ -134,6 +134,9 @@ public class ProfessorService {
             throw new ConflitException("Erro ao atualizar categoria: " + e.getMessage());
         }
     }
+
+
+
     @Transactional
     public void atualizarProfessorPorId(Long id, ProfessorRequestDTO dto){
 

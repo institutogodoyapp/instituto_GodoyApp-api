@@ -27,13 +27,13 @@ public interface VendaRepository extends JpaRepository<Venda, Long> {
     List<Object[]> findMesesComVendasPorAno(@Param("ano") int ano);
 
     @Query("""
-        SELECT new com.alangodoy.studioApp.business.loja.dto.out.MetricasVendas(
-            CAST(COUNT(v) AS Integer),
-            COALESCE(SUM(v.valorTotal), 0)
-        )
-        FROM Venda v
-        WHERE v.data BETWEEN :dataInicio AND :dataFim
-    """)
+    SELECT new com.alangodoy.studioApp.business.loja.dto.out.MetricasVendas(
+        CAST(COUNT(v) AS Integer),
+        COALESCE(SUM(CAST(v.valorTotal AS double)), 0)
+    )
+    FROM Venda v
+    WHERE v.data BETWEEN :dataInicio AND :dataFim
+""")
     MetricasVendas findMetricasVendas(@Param("dataInicio") LocalDateTime dataInicio,
                                       @Param("dataFim") LocalDateTime dataFim);
 }

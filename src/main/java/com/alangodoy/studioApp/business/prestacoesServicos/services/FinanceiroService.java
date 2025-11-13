@@ -43,35 +43,26 @@ public class FinanceiroService {
     }
 
     public ReceitaResponseDTO calcularReceitaServico(LocalDate inicio, LocalDate fim) {
-        log.info("estou aqui, inicionafunçap: {}, fim: {}", inicio,  fim);
-        // Busca pedidos no período
 
         LocalDateTime inicioDateTime = inicio.atStartOfDay(); // 00:00:00
         LocalDateTime fimDateTime = fim.atTime(23, 59, 59);   // 23:59:59
 
-     pedidoRepository.findByDataPedidoBetween(inicio, fim);
+        pedidoRepository.findByDataPedidoBetween(inicio, fim);
 
-        log.info("estou aqui, pedidos: {}, fim: {}", inicio,  fim);
         // Calcula receita total (considerando apenas pedidos concluídos)
         BigDecimal receitaTotal = pedidoRepository.sumValorTotalByStatusAndPeriodo(StatusPedido.ENTREGUE, inicio, fim);
         if (receitaTotal == null) {
             receitaTotal = BigDecimal.ZERO;
         }
 
-        log.info("estou aqui, receita: {}", receitaTotal);
-
         // Calcula despesas no período
         BigDecimal custoTotal = despesasServicoService.calcularTotalDespesasPeriodo(inicio, fim);
-        log.info("estou aqui, custo: {}", custoTotal);
-
         List<CategoriaResumo> categoria = despesasServicoService.calcularTotalPorTodasCategorias(inicio, fim);
         // Calcula lucro
         BigDecimal lucroTotal = receitaTotal.subtract(custoTotal);
-        log.info("estou aqui, lucro: {}", lucroTotal);
 
         // Conta pedidos concluídos no período
         Integer pedidosConcluidos = pedidoRepository.countByStatusAndDataPedidoBetween(StatusPedido.ENTREGUE, inicioDateTime, fimDateTime);
-        log.info("estou aqui, pedidos: {}", pedidosConcluidos);
 
         // Cria e retorna o DTO usando o padrão Builder
         return ReceitaResponseDTO.builder()
@@ -146,7 +137,6 @@ public class FinanceiroService {
     }
 
 
-
     /**
      * Valida se as datas para consulta são válidas
      *
@@ -188,7 +178,6 @@ public class FinanceiroService {
                 .map(item -> item.getPrecoUnitario().multiply(BigDecimal.valueOf(item.getQuantidade())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
-
 
 
 }

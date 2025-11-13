@@ -22,11 +22,11 @@ public interface DespesasEscolaRepository extends JpaRepository<DespesasEscola, 
     List<DespesasEscola> findByDataBetween(LocalDate inicio, LocalDate fim);
 
     // Soma o valor total das despesas ATIVAS em um período
-    @Query("SELECT SUM(d.valor) FROM Despesa d WHERE d.ativo = true AND d.data BETWEEN :inicio AND :fim")
+    @Query("SELECT SUM(d.valor) FROM DespesasEscola d WHERE d.ativo = true AND d.data BETWEEN :inicio AND :fim")
     BigDecimal sumValorByPeriodo(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 
     // Soma o valor total das despesas (ativas e inativas) em um período
-    @Query("SELECT SUM(d.valor) FROM Despesa d WHERE d.data BETWEEN :inicio AND :fim")
+    @Query("SELECT SUM(d.valor) FROM DespesasEscola d WHERE d.data BETWEEN :inicio AND :fim")
     BigDecimal sumValorByPeriodoCompleto(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 
     // Busca despesas ativas por categoria
@@ -36,28 +36,28 @@ public interface DespesasEscolaRepository extends JpaRepository<DespesasEscola, 
     List<DespesasEscola> findByCategoriaId(Long categoriaId);
 
     // Busca despesas ativas por categoria e período
-    @Query("SELECT d FROM Despesa d WHERE d.ativo = true AND d.categoria.id = :categoriaId AND d.data BETWEEN :inicio AND :fim")
+    @Query("SELECT d FROM DespesasEscola d WHERE d.ativo = true AND d.categoria.id = :categoriaId AND d.data BETWEEN :inicio AND :fim")
     List<DespesasEscola> findByCategoriaAndPeriodo(
             @Param("categoriaId") Long categoriaId,
             @Param("inicio") LocalDate inicio,
             @Param("fim") LocalDate fim);
 
     // Busca despesas (ativas e inativas) por categoria e período
-    @Query("SELECT d FROM Despesa d WHERE d.categoria.id = :categoriaId AND d.data BETWEEN :inicio AND :fim")
+    @Query("SELECT d FROM DespesasEscola d WHERE d.categoria.id = :categoriaId AND d.data BETWEEN :inicio AND :fim")
     List<DespesasEscola> findByCategoriaAndPeriodoCompleto(
             @Param("categoriaId") Long categoriaId,
             @Param("inicio") LocalDate inicio,
             @Param("fim") LocalDate fim);
 
     // Soma o valor por categoria em um período (apenas despesas ativas)
-    @Query("SELECT SUM(d.valor) FROM Despesa d WHERE d.ativo = true AND d.categoria.id = :categoriaId AND d.data BETWEEN :inicio AND :fim")
+    @Query("SELECT SUM(d.valor) FROM DespesasEscola d WHERE d.ativo = true AND d.categoria.id = :categoriaId AND d.data BETWEEN :inicio AND :fim")
     BigDecimal sumValorByCategoriaAndPeriodo(
             @Param("categoriaId") Long categoriaId,
             @Param("inicio") LocalDate inicio,
             @Param("fim") LocalDate fim);
 
     // Soma o valor por categoria em um período (ativas e inativas)
-    @Query("SELECT SUM(d.valor) FROM Despesa d WHERE d.categoria.id = :categoriaId AND d.data BETWEEN :inicio AND :fim")
+    @Query("SELECT SUM(d.valor) FROM DespesasEscola d WHERE d.categoria.id = :categoriaId AND d.data BETWEEN :inicio AND :fim")
     BigDecimal sumValorByCategoriaAndPeriodoCompleto(
             @Param("categoriaId") Long categoriaId,
             @Param("inicio") LocalDate inicio,

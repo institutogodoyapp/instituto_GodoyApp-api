@@ -5,6 +5,7 @@ import com.alangodoy.studioApp.business.escola.dto.in.receita.DespesasEscolaRequ
 import com.alangodoy.studioApp.business.escola.dto.out.receita.CategoriaResumo;
 import com.alangodoy.studioApp.business.escola.dto.out.receita.DespesasEscolaResponseDTO;
 import com.alangodoy.studioApp.infrastructure.EntityUpdate;
+import com.alangodoy.studioApp.infrastructure.MonetaryConverter;
 import com.alangodoy.studioApp.infrastructure.exception.ConflitException;
 import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundException;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.financeiro.CategoriaDespesasEscola;
@@ -130,7 +131,18 @@ public class DespesaEscolaService {
     public DespesasEscolaResponseDTO atualizarParcialmente(Long id, Map<String, Object> updates) {
         DespesasEscola despesas = despesaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada"));
+        String valorKey = "valor";
+        if (updates.containsKey(valorKey)) {
+            Object valorObtido = updates.get(valorKey);
+            try {
 
+                BigDecimal despesaValor = MonetaryConverter.convertSafely(valorObtido);
+                despesas.setValor(despesaValor);
+                updates.remove(valorKey);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Formato inválido para precoHora: " + valorObtido);
+            }
+        }
         try {
             EntityUpdate.updatePartialEntity(despesas, updates);
             return despesasConverter.toDTO(despesaRepository.save(despesas));

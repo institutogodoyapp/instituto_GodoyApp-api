@@ -34,7 +34,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long>, JpaSpec
         CAST(COUNT(CASE WHEN p.quantidadeEstoque < p.estoqueMinimo AND p.quantidadeEstoque > 0 THEN 1 END) AS Integer),
         CAST(COUNT(p) AS Integer),
         CAST(COUNT(CASE WHEN p.quantidadeEstoque = 0 THEN 1 END) AS Integer),
-        COALESCE(SUM(p.quantidadeEstoque * p.precoVenda), 0)
+        COALESCE(SUM(p.quantidadeEstoque * CAST(p.precoVenda AS double)), 0)
     )
     FROM Produto p 
     WHERE p.ativo = true

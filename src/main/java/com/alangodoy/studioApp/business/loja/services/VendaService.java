@@ -16,6 +16,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -53,12 +54,12 @@ public class VendaService {
         // Cria e persiste a venda inicial (com valor zerado)
         Venda venda = new Venda();
         venda.setData(LocalDateTime.now()); // Data/hora atual
-        venda.setValorTotal(0.0); // Valor inicial zerado
+        venda.setValorTotal(BigDecimal.ZERO); // Valor inicial zerado
         venda.setClienteNome(vendaDTO.getClienteNome());
         venda = vendaRepository.save(venda); // Persiste para gerar ID
 
         List<ItemVenda> itens = new ArrayList<>();
-        double valorTotal = 0.0;
+        BigDecimal valorTotal = BigDecimal.ZERO;
 
         // Processa cada item da venda
         for (ItemVendaRequestDTO itemDTO : vendaDTO.getItens()) {
@@ -80,7 +81,7 @@ public class VendaService {
             ItemVenda item = criarItemVenda(venda, produto, itemDTO);
 
             itens.add(item);
-            valorTotal += item.getSubtotal();
+            valorTotal= valorTotal.add(item.getSubtotal());
 
             // Atualiza o estoque do produto
             produtoService.removerEstoque(produto.getId(), itemDTO.getQuantidade());
@@ -118,7 +119,7 @@ public class VendaService {
         item.setProdutoPrecoVenda(produto.getPrecoVenda());
 
         // Calcula subtotal (preço venda × quantidade)
-        item.setSubtotal(produto.getPrecoVenda() * itemDTO.getQuantidade());
+        item.setSubtotal(produto.getPrecoVenda().multiply(BigDecimal.valueOf(itemDTO.getQuantidade())));
 
         return item;
     }

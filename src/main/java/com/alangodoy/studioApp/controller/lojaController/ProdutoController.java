@@ -7,7 +7,7 @@ import com.alangodoy.studioApp.business.loja.dto.out.MetricaDeEstoqueDTO;
 import com.alangodoy.studioApp.business.loja.dto.out.ProdutoResponseDTO;
 import com.alangodoy.studioApp.business.loja.services.ProdutoService;
 
-import com.alangodoy.studioApp.infrastructure.infraLoja.entity.Specification.ProdutoFiltro;
+
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -79,12 +79,6 @@ public class ProdutoController {
             @PathVariable Long id,
             @Validated @RequestBody ProdutoRequestDTO produtoDTO) {
         return ResponseEntity.ok(produtoService.atualizarProduto(id, produtoDTO));
-    }
-
-    @GetMapping("/pesquisar")
-    public ResponseEntity<List<ProdutoResponseDTO>> pesquisarProdutos(
-            @ModelAttribute ProdutoFiltro filtro) {
-        return ResponseEntity.ok(produtoService.pesquisarProdutos(filtro));
     }
 
     @PostMapping("/fornecedor")
