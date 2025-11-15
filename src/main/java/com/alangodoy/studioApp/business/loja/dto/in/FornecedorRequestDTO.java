@@ -17,6 +17,7 @@ public class FornecedorRequestDTO {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nome;
+    @Builder.Default
     private Integer produtosEmEstoque = 0;
 
 

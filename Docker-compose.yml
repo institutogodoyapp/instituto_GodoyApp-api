@@ -1,0 +1,40 @@
+
+
+services:
+  postgres-db:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_DB: studio_musica
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - studio-network
+
+  studio-api:
+    build: .
+    container_name: studio-api
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/studio_musica
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres-db
+    networks:
+      - studio-network
+
+volumes:
+  postgres_data:
+
+networks:
+  studio-network:
+    driver: bridge

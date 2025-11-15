@@ -44,21 +44,21 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
             return;
         }
-        log.info("   rota: {} {}", request.getMethod(), request.getRequestURI());
+
         final String authorizationHeader = request.getHeader("Authorization");
-        log.info("   token: {} {}", authorizationHeader, request.getRequestURI());
+
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
             final String token = authorizationHeader.substring(7);
-            log.info("   token22: {} {}", token, request.getRequestURI());
+
             try {
-                log.info("   token33: {} {}", token, request.getRequestURI());
+
                 final String username = jwtUtil.extrairEmailToken(token);
-                log.info("iiioii: {}",username);
+
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
                     if (jwtUtil.validateToken(token, username)) {
-                        log.info("titit");
+
                         List<String> roles = jwtUtil.extractRoles(token);
                         List<SimpleGrantedAuthority> authorities = roles.stream()
                                 .map(SimpleGrantedAuthority::new)
@@ -78,5 +78,12 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         }
 
         chain.doFilter(request, response);
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+        String requestURI = request.getRequestURI();
+        return requestURI.endsWith("usuario/login") ||
+                requestURI.endsWith("/refresh");
     }
 }

@@ -1,11 +1,21 @@
 # Imagem oficial do JRE 17 (leve)
-FROM openjdk:17-jdk-alpine
+FROM eclipse-temurin:17-jdk-alpine AS builder
 
 WORKDIR /app
 
-COPY ./build/libs/*.jar app.jar
+COPY . .
 
+RUN ./gradlew dependencies
 
-EXPOSE 8082
+RUN ./gradlew clean build -x test
 
+FROM eclipse-temurin:17-jdk-alpine
+
+WORKDIR /app
+
+COPY --from=builder ./app/build/libs/*.jar ./app.jar
+
+EXPOSE 8080
+
+ENV POSTGRES_HOST=localhost
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -2,40 +2,27 @@ spring:
   application:
     name: instituto-app
   datasource:
-    url: jdbc:postgresql://localhost:5432/alangodoy
+    url: jdbc:postgresql://localhost:5432/studio_musica  # ← Para desenvolvimento local
     username: postgres
     password: postgres
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
 
 logging:
   level:
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
-    org.springframework.web: DEBUG
-    org.springframework.security: DEBUG
-    com.sua.empresa.escola: DEBUG
-    org.hibernate: INFO
-    org.springframework.web.cors: TRACE  # ← ADICIONE ESTA LINHA
-    org.springframework.web.filter.CorsFilter: DEBUG
-    org.springframework.data.jpa.repository.query: INFO
-    org.springframework.orm.jpa: INFO
-    org.springframework: INFO
     com.alangodoy: DEBUG
 
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 jwt:
-  secret: 9pfAAcRjxoDNt4zsLPPLk/X+xcbDiaKUw43RDHtckDY=
+  secret: ${SECRET_KEY}
 
-
----
-spring:
-  config:
-    activate:
-      on-profile: production
-    jpa:
-      show-sql: false

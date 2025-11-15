@@ -1,5 +1,6 @@
 package com.alangodoy.studioApp.infrastructure.security;
 
+import com.alangodoy.studioApp.infrastructure.exception.DadosInvalidosException;
 import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundException;
 import com.alangodoy.studioApp.infrastructure.infraAuth.entity.Usuario;
 import io.jsonwebtoken.*;
@@ -57,7 +58,7 @@ public class JwtUtil {
                     .signWith(key, Jwts.SIG.HS256) // Especificando o algoritmo explicitamente
                     .compact();
         } catch (Exception e) {
-            throw new RuntimeException("Falha ao gerar token JWT", e);
+            throw new DadosInvalidosException("Falha ao gerar token JWT");
         }
 
 

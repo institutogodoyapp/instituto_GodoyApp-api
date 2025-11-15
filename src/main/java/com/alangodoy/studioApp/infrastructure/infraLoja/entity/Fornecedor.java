@@ -16,6 +16,7 @@ public class Fornecedor {
     private Long id;
     private String nome;
     @Column(nullable = true)
+    @Builder.Default
     private Integer produtosEmEstoque = 0;
 
     public void incrementarQuantidadeProdutosEmEstoque() { // Removi o parâmetro Aluno que não era usado
