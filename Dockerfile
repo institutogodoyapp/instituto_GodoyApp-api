@@ -5,6 +5,7 @@ WORKDIR /app
 
 COPY . .
 
+RUN chmod +x gradlew
 RUN ./gradlew dependencies
 
 RUN ./gradlew clean build -x test
