@@ -2,7 +2,7 @@ spring:
   application:
     name: instituto-app
   datasource:
-    url: jdbc:postgresql://localhost:5432/studio_musica  # ← Para desenvolvimento local
+    url: jdbc:postgresql://escoladba:5432/alangodoy # ← Para desenvolvimento local
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver

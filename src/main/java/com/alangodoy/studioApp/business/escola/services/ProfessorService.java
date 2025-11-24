@@ -14,10 +14,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -77,8 +74,20 @@ public class ProfessorService {
 
 
 
-    public Professor encontrarProfessorParaInstrumento(Long instrumentoId) {
+    public Professor encontrarProfessorParaInstrumento(Long instrumentoId,Long professorId) {
         // 1. Busca professores específicos ou genéricos
+
+        Optional<Professor> professor = professorRepository.findByIdAndAtivoTrue(professorId);
+
+        if (professor.isEmpty()) {
+            return findTeacherFallback(instrumentoId);
+        }
+        return professor.orElse(null);
+
+
+    }
+
+    private Professor findTeacherFallback(Long instrumentoId){
         List<Professor> professores = professorRepository
                 .findProfessoresDisponiveisParaInstrumentoAndAtivoTrue(instrumentoId);
 

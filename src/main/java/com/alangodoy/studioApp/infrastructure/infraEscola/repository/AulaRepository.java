@@ -28,6 +28,7 @@ public interface AulaRepository extends JpaRepository<Aula, Long> {
 
     boolean existsByDiaSemanaAulaAndHorarioAula(DayOfWeek diaSemanaAula, LocalTime horarioAula);
 
+
     boolean existsByProfessorIdAndDataHora(Long professorId, LocalDateTime dataHora);
 
     @EntityGraph(attributePaths = {"aluno"})
@@ -81,7 +82,7 @@ public interface AulaRepository extends JpaRepository<Aula, Long> {
 
     List<Aula> findByProfessorIdAndDataHoraBetween(Long professorId, LocalDateTime localDateTime, LocalDateTime localDateTime1);
 
-    boolean existsByAlunoAndDataHora(Aluno aluno, LocalDateTime dataHoraAula);
+    boolean existsByAlunoAndProfessorAndDataHora(Aluno aluno, Professor professor, LocalDateTime dataHoraAula);
 
     Optional<Aula> findTopByAlunoOrderByDataHoraDesc(Aluno aluno);
 }

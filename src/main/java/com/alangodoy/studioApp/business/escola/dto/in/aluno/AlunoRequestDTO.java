@@ -44,6 +44,7 @@ public class AlunoRequestDTO {
 
     @NotNull
     private Long instrumentoId;
+    private Long professorId;
 
     private Long mensalidadeId;
     @Builder.Default

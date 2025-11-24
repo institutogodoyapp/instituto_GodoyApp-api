@@ -95,38 +95,61 @@ public class UsuarioController {
 
     @PostMapping("/refresh")
     public ResponseEntity<Map<String, String>> refreshToken(@RequestHeader("Authorization") String authorizationHeader) {
+        log.info("🔍 === REFRESH TOKEN DEBUG ===");
+        log.info("Authorization Header: {}", authorizationHeader);
+
         if (authorizationHeader == null || !authorizationHeader.startsWith(BEARER_PREFIX)) {
+            log.info("❌ Header Authorization inválido ou ausente");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
         String refreshToken = authorizationHeader.substring(7);
+        log.info("Refresh Token (limpo): {}", refreshToken);
 
         try {
-            if (!jwtUtil.isRefreshToken(refreshToken)) {
+            // DEBUG: Verifique o token
+            String tokenType = jwtUtil.getTokenType(refreshToken);
+            String username = jwtUtil.extrairEmailToken(refreshToken);
+            boolean isRefresh = jwtUtil.isRefreshToken(refreshToken);
+
+            log.info("🔍 Token Type: {}", tokenType);
+            log.info("🔍 Username: {}", username);
+            log.info("🔍 Is Refresh Token: {}", isRefresh);
+            log.info("🔍 Token expirado: {}", jwtUtil.isTokenExpired(refreshToken));
+
+            if (!isRefresh) {
+                log.info("❌ Token não é do tipo refresh");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
 
-            String username = jwtUtil.extrairEmailToken(refreshToken);
+            log.info("✅ Token é válido - processando...");
+
+            // Tenta carregar o usuário
             userDetailsService.loadUserByUsername(username);
 
             if (jwtUtil.validateToken(refreshToken, username)) {
                 Usuario usuario = usuarioRepository.findByEmail(username)
                         .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
 
-                // GERA NOVO PARCE DE TOKENS (melhor prática)
+                // GERA NOVO PAR DE TOKENS
                 String newAccessToken = jwtUtil.generateToken(usuario);
-                String newRefreshToken = jwtUtil.generateRefreshToken(usuario); // NOVO!
+                String newRefreshToken = jwtUtil.generateRefreshToken(usuario);
+
+                log.info("✅ Novos tokens gerados com sucesso");
 
                 return ResponseEntity.ok(Map.of(
                         "accessToken", BEARER_PREFIX + newAccessToken,
-                        "refreshToken", BEARER_PREFIX + newRefreshToken // Novo refresh token
+                        "refreshToken", BEARER_PREFIX + newRefreshToken
                 ));
+            } else {
+                log.info("❌ Token inválido na validação final");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
         } catch (Exception e) {
+            log.info("❌ Exceção durante refresh: {}", e.getMessage());
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
     @PutMapping("/mudar-senha")

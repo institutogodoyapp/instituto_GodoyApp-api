@@ -51,9 +51,10 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuario/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/usuario").permitAll()
-                   //     .requestMatchers(HttpMethod.POST, "/usuario/refresh").permitAll()
+                //        .requestMatchers(HttpMethod.POST, "/usuario").permitAll()
+               .requestMatchers(HttpMethod.POST, "/usuario/refresh").permitAll()
                         //   .requestMatchers("/usuario/**").authenticated()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/admin/**").hasRole("ADMIN")
@@ -82,7 +83,7 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        log.info("Iniciando CorsConfigurationSource");
+        log.info("Iniciando CorsConfigurationSource,");
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowCredentials(true);
         configuration.setAllowedOrigins(List.of("http://localhost:3000"));

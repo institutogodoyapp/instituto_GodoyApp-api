@@ -51,13 +51,14 @@ public class AlunoService {
 
     @Transactional
     public AlunoResponseDTO cadastrarAluno(@Valid AlunoRequestDTO alunoDTO) {
-        log.info("criar aluno: {}", alunoDTO);
+
+        log.info("Iniciando aluno{}", alunoDTO.getProfessorId());
         validarDados(alunoDTO);
         validarHorarioDisponivel(alunoDTO);
 
         Instrumento instrumento = buscarEAtualizarInstrumento(alunoDTO.getInstrumentoId());
 
-        Professor professor = professorService.encontrarProfessorParaInstrumento(instrumento.getId());
+        Professor professor = professorService.encontrarProfessorParaInstrumento(instrumento.getId(), alunoDTO.getProfessorId());
 
         // Verifica conflito de horário com o professor
         validarDisponibilidadeProfessor(professor, alunoDTO.getDiaSemanaAula(), alunoDTO.getHorarioAula());
@@ -66,12 +67,11 @@ public class AlunoService {
 
         // Cria a aula inicial marcando como recorrente
         criarRecorrenciaDeAulas(alunoSalvo, professor, alunoDTO.getDiaSemanaAula(), alunoDTO.getHorarioAula());
-        log.info("criar mensalidade de aluno");
+
         Mensalidade mensalidade = criarMensalidade(alunoSalvo);
-        log.info("criada mensalidade de aluno: {}", mensalidade);
+
 
         atualizarAlunoComMensalidade(alunoSalvo, mensalidade);
-        log.info("criada mensalidade atualizada de aluno: {}", mensalidade);
         progressoService.iniciarProgressao(alunoSalvo.getId(), instrumento.getId());
 
         return alunoConverter.toDTO(alunoSalvo);
@@ -180,8 +180,9 @@ public class AlunoService {
 
 
     private void validarHorarioDisponivel(AlunoRequestDTO alunoDTO) {
-        boolean ocupado = aulaRepository.existsByDiaSemanaAulaAndHorarioAula(
-                alunoDTO.getDiaSemanaAula(), alunoDTO.getHorarioAula());
+        Aluno aluno = alunoConverter.toEntity(alunoDTO);
+        log.info("Validando aluno: {}", aluno.getNome());
+        boolean ocupado = aulaRepository.existsByProfessorAndDiaSemanaAulaAndHorarioAula(aluno.getProfessor(),alunoDTO.getDiaSemanaAula(), alunoDTO.getHorarioAula());
 
         if (ocupado) {
             throw new HorarioIndisponivelException("Horário já ocupado por outro aluno");
@@ -189,12 +190,17 @@ public class AlunoService {
     }
 
     private void validarDados(AlunoRequestDTO alunoDTO) {
-        boolean cpfJaExiste = alunoRepository.existsByCpf(alunoDTO.getCpf());
-        if (cpfJaExiste) {
-            throw new ConflitException("CPF j<UNK> existente");
+
+        if (alunoRepository.existsByCpf(alunoDTO.getCpf())) {
+            throw new ConflitException("O CPF informado já está em uso.");
+        }
+
+        if (alunoRepository.existsByNome(alunoDTO.getNome())) {
+            throw new ConflitException("O nome informado já está em uso.");
         }
 
     }
+
 
     private Instrumento buscarEAtualizarInstrumento(Long instrumentoId) {
         Instrumento instrumento = instrumentoRepository.findByIdAndAtivoTrue(instrumentoId)
@@ -237,6 +243,7 @@ public class AlunoService {
 
     private void validarDisponibilidadeProfessor(Professor professor, DayOfWeek diaSemana, LocalTime horario) {
         // Verifica se o professor já tem aula no mesmo horário
+        log.info("professor: " + professor.getNome());
         boolean horarioOcupado = aulaRepository.existsByProfessorAndDiaSemanaAulaAndHorarioAula(
                 professor,
                 diaSemana,
@@ -259,7 +266,7 @@ public class AlunoService {
             LocalDateTime dataHoraAula = LocalDateTime.of(data, horarioAula);
 
             // Verifica se já não existe uma aula nesse horário (evitar duplicação)
-            if (!aulaRepository.existsByAlunoAndDataHora(aluno, dataHoraAula)) {
+            if (!aulaRepository.existsByAlunoAndProfessorAndDataHora(aluno, professor, dataHoraAula)) {
                 Aula aula = new Aula();
                 aula.setAluno(aluno);
                 aula.setProfessor(professor);
@@ -295,7 +302,7 @@ public class AlunoService {
                 for (LocalDate data = dataUltimaAula.plusWeeks(1); !data.isAfter(dataFinal); data = data.plusWeeks(1)) {
                     LocalDateTime novaDataHora = LocalDateTime.of(data, aula.getHorarioAula());
 
-                    if (!aulaRepository.existsByAlunoAndDataHora(aluno, novaDataHora)) {
+                    if (!aulaRepository.existsByAlunoAndProfessorAndDataHora(aluno, aula.getProfessor(), novaDataHora)) {
                         Aula novaAula = new Aula();
                         novaAula.setAluno(aluno);
                         novaAula.setProfessor(aula.getProfessor());

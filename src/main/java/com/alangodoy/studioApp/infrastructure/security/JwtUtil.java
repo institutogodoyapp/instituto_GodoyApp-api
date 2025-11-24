@@ -4,6 +4,7 @@ import com.alangodoy.studioApp.infrastructure.exception.DadosInvalidosException;
 import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundException;
 import com.alangodoy.studioApp.infrastructure.infraAuth.entity.Usuario;
 import io.jsonwebtoken.*;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,11 +22,16 @@ public class JwtUtil {
     // Chave secreta usada para assinar e verificar tokens JWT
     @Value("${jwt.secret}")
     private String secretKey;
-    @Value("${jwt.expiration:300000}") // 1 hora padrão
+    @Value("${jwt.expiration:120000}") // 1 hora padrão
     private long expirationTime;
 
     @Value("${jwt.refresh.expiration:604800000}") // 7 dias padrão
     private long refreshExpirationTime;
+
+    private SecretKey getSigningKey() {
+        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
+        return Keys.hmacShaKeyFor(keyBytes);
+    }
 
     public String generateToken(Usuario usuario) {
         return generateToken(usuario, expirationTime);
@@ -38,24 +44,15 @@ public class JwtUtil {
 
     private String generateToken(Usuario usuario, long expirationTime) {
         try {
-            // 1. Verificação de segurança da secretKey
-            if (secretKey == null || secretKey.trim().isEmpty()) {
-                throw new IllegalArgumentException("Secret key não pode ser nula ou vazia");
-            }
+            SecretKey key = getSigningKey();
 
-            // 2. Conversão mais segura da chave
-            SecretKey key = Keys.hmacShaKeyFor(
-                    secretKey.getBytes(StandardCharsets.UTF_8)
-            );
-
-            // 3. Geração do token com tratamento robusto
             return Jwts.builder()
                     .subject(usuario.getEmail())
-                    .claim("roles", List.of("ROLE_" + usuario.getRole().name())) // "roles" no plural
+                    .claim("roles", List.of("ROLE_" + usuario.getRole().name()))
                     .claim("type", expirationTime == refreshExpirationTime ? "refresh" : "access")
                     .issuedAt(new Date())
-                    .expiration(new Date(System.currentTimeMillis() + expirationTime)) // 1 hora
-                    .signWith(key, Jwts.SIG.HS256) // Especificando o algoritmo explicitamente
+                    .expiration(new Date(System.currentTimeMillis() + expirationTime))
+                    .signWith(key, Jwts.SIG.HS256)
                     .compact();
         } catch (Exception e) {
             throw new DadosInvalidosException("Falha ao gerar token JWT");
@@ -66,41 +63,57 @@ public class JwtUtil {
 
 
     public List<String> extractRoles(String token) {
-        Claims claims = Jwts.parser()
-                .verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8))) // Novo método
-                .build()
-                .parseSignedClaims(token) // Novo método (substitui parseClaimsJws)
-                .getPayload(); // Novo método (substitui getBody)
+        SecretKey key = getSigningKey();
 
-        return claims.get("roles", List.class); // Extrai a lista de roles
+        log.info("Extracting roles{}", token);
+        Claims claims = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+
+        log.info("Extracting claims from token: {}", key);
+
+        return claims.get("roles", List.class);
     }
 
 
 
 
-    public Claims extractClaims(String token) {
-        try {
-            return Jwts.parser()
-                    .setSigningKey(Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8)))
-                    .build()
-                    .parseClaimsJws(token)
-                    .getBody();
-        } catch (ExpiredJwtException e) {
-            log.warn("Token expirado: {}", token);
-            throw new ResourceNotFoundException("Token expirado");
-        } catch (MalformedJwtException e) {
-            log.warn("Token malformado: {}", token);
-            throw new ResourceNotFoundException("Token inválido");
-        } catch (JwtException e) {
-            log.error("Erro ao processar token: {}", token, e);
-            throw new ResourceNotFoundException("Erro ao processar token");
-        }}
+    public Claims extractClaims(String token) throws JwtException {
+        if (token == null || token.trim().isEmpty()) {
+            throw new IllegalArgumentException("Token não pode ser nulo ou vazio");
+        }
 
-    // Extrai o email do usuário do token JWT
+        log.info("Extracting claims from token: {}", token);
+
+        SecretKey key = getSigningKey();
+        log.info("Extracting, key: {}", key);
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+    }
+
     public String extrairEmailToken(String token) {
-        log.info("   token22: {} {}", token);
-        // Obtém o assunto (nome de usuário) das claims do token
-        return extractClaims(token).getSubject();
+        try {
+            Claims claims = extractClaims(token);
+            String subject = claims.getSubject();
+
+            if (subject == null || subject.trim().isEmpty()) {
+                throw new JwtException("Subject do token está vazio ou nulo");
+            }
+
+            return subject;
+
+        } catch (JwtException e) {
+            // Log apropriado aqui
+            throw e;
+        } catch (Exception e) {
+            // Log para exceções inesperadas
+            throw new JwtException("Erro ao extrair email do token", e);
+        }
     }
 
     // Verifica se o token JWT está expirado

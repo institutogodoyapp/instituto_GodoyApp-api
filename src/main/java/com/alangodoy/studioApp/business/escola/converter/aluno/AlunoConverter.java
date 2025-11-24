@@ -31,7 +31,6 @@ public class AlunoConverter {
                 .nome(dto.getNome())
                 .cpf(dto.getCpf())
                 .email(dto.getEmail())
-
                 .telefone(dto.getTelefone())
                 .dataCadastro(dto.getDataCadastro())
                 .statusEntity(dto.getStatusEntity() == null ? StatusSoft.CRIADO : dto.getStatusEntity())

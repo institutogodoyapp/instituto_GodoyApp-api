@@ -1,5 +1,6 @@
 package com.alangodoy.studioApp.infrastructure.security;
 
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,11 +36,13 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
     public void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        log.info("Processando requisição: {} {}", request.getMethod(), request.getRequestURI());
         String path = request.getRequestURI();
 
+        String method = request.getMethod();
+
+        log.info("🎯 JwtRequestFilter - {} {}", method, path);
         // Permite endpoints públicos
-        if (path.equals("/usuario/login") || path.equals("/refresh")) {
+        if (path.equals("/usuario/login") || path.equals("/usuario/refresh")) {
             chain.doFilter(request, response);
 
             return;
@@ -48,17 +51,18 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         final String authorizationHeader = request.getHeader("Authorization");
 
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            log.info("Authorization header not null: {}", authorizationHeader);
             final String token = authorizationHeader.substring(7);
 
             try {
-
+                log.info("Authorization header not null0: {}", token);
                 final String username = jwtUtil.extrairEmailToken(token);
-
+                log.info("Authorization header not null1: {}", username);
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-
+                    log.info("Authorization header not null2: {}", username);
                     if (jwtUtil.validateToken(token, username)) {
-
+                        log.info("token validado3: {}", username);
                         List<String> roles = jwtUtil.extractRoles(token);
                         List<SimpleGrantedAuthority> authorities = roles.stream()
                                 .map(SimpleGrantedAuthority::new)
@@ -69,8 +73,9 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                         SecurityContextHolder.getContext().setAuthentication(authentication);
                     }
                 }
-            } catch (Exception e) {
+            } catch (JwtException e) {
                 // Token inválido ou expirado - a requisição continuará sem autenticação
+                log.info("entrei aqui: {}", e.getMessage());
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.getWriter().write("Token inválido ou expirado");
                 return;
@@ -80,10 +85,4 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
-        String requestURI = request.getRequestURI();
-        return requestURI.endsWith("usuario/login") ||
-                requestURI.endsWith("/refresh");
-    }
 }
