@@ -47,44 +47,45 @@ public class DisciplinaConverter {
     }
 
 
-   public ProgressoDisciplinaResponseDTO toDisciplinaPoDTO(ProgressoDisciplina disciplina) {
-       if (disciplina == null) {
-           return null;
-       }
+    public ProgressoDisciplinaResponseDTO toDisciplinaPoDTO(ProgressoDisciplina disciplina) {
+        if (disciplina == null) {
+            return null;
+        }
 
-       ProgressoDisciplinaResponseDTO dto = new ProgressoDisciplinaResponseDTO();
-       dto.setDisciplinaId(disciplina.getDisciplina().getId());  // Usar ID da disciplina, não do progresso
-       dto.setDisciplinaNome(disciplina.getDisciplina().getNome());
-       dto.setId(disciplina.getId());  // ID do progresso da disciplina
+        ProgressoDisciplinaResponseDTO dto = new ProgressoDisciplinaResponseDTO();
+        dto.setDisciplinaId(disciplina.getDisciplina().getId());  // Usar ID da disciplina, não do progresso
+        dto.setDisciplinaNome(disciplina.getDisciplina().getNome());
+        dto.setId(disciplina.getId());  // ID do progresso da disciplina
 
-       // Mapear status e conclusão
-       dto.setStatus(disciplina.getStatus());
-       dto.setConcluida(disciplina.isConcluido());
-       dto.setProgresso(disciplina.getProgresso());
+        // Mapear status e conclusão
+        dto.setStatus(disciplina.getStatus());
+        dto.setConcluida(disciplina.isConcluido());
+        dto.setProgresso(disciplina.getProgresso());
+        dto.setAtivo(disciplina.getAtivo());
+        // Mapear datas
+        dto.setDataInicio(disciplina.getDataInicio());
+        dto.setDataConclusao(disciplina.getDataConclusao());
 
-       // Mapear datas
-       dto.setDataInicio(disciplina.getDataInicio());
-       dto.setDataConclusao(disciplina.getDataConclusao());
+        // Mapear tópicos
+        List<ProgressoTopicoResponseDTO> topicosDTO = disciplina.getTopicos().stream()
+                .map(this::toTopicoDTO)  // Usar método auxiliar para converter tópicos
+                .toList();
 
-       // Mapear tópicos
-       List<ProgressoTopicoResponseDTO> topicosDTO = disciplina.getTopicos().stream()
-               .map(this::toTopicoDTO)  // Usar método auxiliar para converter tópicos
-               .toList();
+        dto.setTopicos(topicosDTO);
+        dto.setTotal(disciplina.getTopicos().size());
 
-       dto.setTopicos(topicosDTO);
-       dto.setTotal(disciplina.getTopicos().size());
+        dto.setConcluidos((int) topicosDTO.stream()
+                .filter(t -> t.getStatus() == StatusTopico.TOPICO_CONCLUIDO)
+                .count());
 
-       dto.setConcluidos((int) topicosDTO.stream()
-               .filter(t -> t.getStatus() == StatusTopico.TOPICO_CONCLUIDO)
-               .count());
-
-       return dto;
-   }
+        return dto;
+    }
 
     // Método auxiliar para converter ProgressoTopico para DTO
     private ProgressoTopicoResponseDTO toTopicoDTO(ProgressoTopico topico) {
         ProgressoTopicoResponseDTO dto = new ProgressoTopicoResponseDTO();
         dto.setId(topico.getId());
+        dto.setAtivo(topico.getAtivo());
         dto.setTopicoNome(topico.getTopico().getNome());
         dto.setTopicoId(topico.getTopico().getId());
         dto.setStatus(topico.getStatus());
@@ -100,7 +101,7 @@ public class DisciplinaConverter {
         disciplina.setNome(dto.getNome());
         disciplina.setDescricao(dto.getDescricao());
         disciplina.setAtivo(dto.getAtivo());
-        disciplina.setStatus(dto.getStatus() ==  null ? StatusSoft.CRIADO : dto.getStatus());
+        disciplina.setStatus(dto.getStatus() == null ? StatusSoft.CRIADO : dto.getStatus());
 
 
         disciplina.setTopicos(dto.getTopicos().stream()

@@ -52,15 +52,13 @@ public class ConteudoProgramaticoService {
      */
     public ConteudoProgramaticoResponseDTO criarConteudoCompleto(Long instrumentoId, ConteudoProgramaticoRequestDTO dto) {
 
-        log.info("Iniciando ConteudoProgramatico completo, instrumento id = {}", instrumentoId);
-        log.info("Iniciando ConteudoProgramatico completo, dto= {}", dto.getDisciplinas());
         Instrumento instrumento = buscarInstrumentoValido(instrumentoId);
-        log.info("buscou instrumento, este= {}", instrumento.getNome());
+
         validarConteudoExistente(instrumento);
 
         ConteudoProgramatico conteudo = conteudoMapper.toCPEntity(dto, instrumento);
         conteudo.setInstrumento(instrumento);
-        log.info("proximo sera salvamento ");
+
         ConteudoProgramatico conteudoSalvo = conteudoRepository.save(conteudo);
         return conteudoMapper.toCPDTO(conteudoSalvo);
     }
@@ -132,6 +130,7 @@ public class ConteudoProgramaticoService {
         for (Topico topico : disciplina.getTopicos()) {
             topico.setAtivo(false);
         }
+        progressoService.inativarProgressoDisciplina(disciplinaId);
         disciplinaRepository.save(disciplina); // O cascade deve cuidar de salvar as mudanças nos filhos
     }
 
@@ -185,13 +184,10 @@ public class ConteudoProgramaticoService {
 
     @Transactional
     public void inativarTopico(Long topicoId) {
-        log.info("fui chamada: {}", topicoId);
         Topico conteudo = topicoRepository.findById(topicoId)
                 .orElseThrow(() -> new EntityNotFoundException("Conteúdo não encontrado"));
-        log.info("conteudo: {}", conteudo.getNome());
-        log.info("status do topico: {}", conteudo.getAtivo());
+
         conteudo.setAtivo(false);
-        log.info("status do topico apos: {}", conteudo.getAtivo());
         topicoRepository.save(conteudo); // O cascade deve cuidar de salvar as mudanças nos filhos
     }
 

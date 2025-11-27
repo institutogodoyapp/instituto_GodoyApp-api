@@ -29,7 +29,7 @@ public class ProgressoTopicoResponseDTO {
     private LocalDate dataConclusao;
     private boolean concluido;
     private int ordem;
-
+    private Boolean ativo;
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
     @Builder.Default
     private LocalDateTime ultimaAtualizacao = LocalDateTime.now();

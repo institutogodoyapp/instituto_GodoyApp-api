@@ -26,6 +26,7 @@ public class ProgressoDisciplinaRequestDTO {
     private LocalDate dataConclusao;
     private LocalDate dataInicio;
     private BigDecimal progresso;
+    private Boolean ativo;
     private int concluidos;
     private int total;
     private List<ProgressoTopicoRequestDTO> topicos;

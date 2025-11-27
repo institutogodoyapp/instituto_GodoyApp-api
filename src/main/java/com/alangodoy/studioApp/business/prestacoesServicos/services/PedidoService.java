@@ -120,7 +120,7 @@ public class PedidoService {
 
     public List<PedidoResponseDTO> listarTodos() {
         List<Pedido> pedidos = pedidoRepository.findAllWithClienteAndAtivoTrue();
-        log.info("Pedidos: {}", pedidos);
+
         return pedidos.stream()
                 .map(converter::toDTO)
                 .toList();

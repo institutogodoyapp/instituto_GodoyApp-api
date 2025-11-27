@@ -50,10 +50,8 @@ public class InstrumentoService {
 
         // Persiste no banco de dados
         Instrumento instrumentoSalvo = instrumentoRepository.save(instrumento);
-
-        log.info("Cadastrando instrumento: {}", instrumento.getId());
         conteudoProgramaticoService.criarConteudoCompleto(instrumentoSalvo.getId(), conteudo);
-        log.info("Criou conteudo: {}", conteudo.getId());
+
 
         // Converte para DTO de resposta
         return instrumentoConverter.toInstrumentoDTO(instrumentoSalvo);
@@ -105,7 +103,7 @@ public class InstrumentoService {
 
     @Transactional
     public InstrumentoResponseDTO atualizarInstrumentoNaCriacao(Long id, InstrumentoRequestDTO dto) {
-        log.info("atualizarInstrumentoNaCriacao: {}", id);
+
         Instrumento entity = instrumentoRepository.findById(id).orElseThrow(() ->
                 new RuntimeException("Professor não encontrado"));
 

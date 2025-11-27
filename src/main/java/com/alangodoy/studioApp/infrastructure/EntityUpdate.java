@@ -15,7 +15,7 @@ public class EntityUpdate {
         for (Map.Entry<String, Object> entry : updates.entrySet()) {
             String fieldName = entry.getKey();
             Object value = entry.getValue();
-            log.info("string field : {}, objeto valor: {} ", fieldName, value.toString());
+
             try {
                 Field field = clazz.getDeclaredField(fieldName);
                 field.setAccessible(true);

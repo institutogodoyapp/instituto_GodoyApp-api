@@ -64,15 +64,12 @@ public class JwtUtil {
 
     public List<String> extractRoles(String token) {
         SecretKey key = getSigningKey();
-
-        log.info("Extracting roles{}", token);
         Claims claims = Jwts.parser()
                 .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
 
-        log.info("Extracting claims from token: {}", key);
 
         return claims.get("roles", List.class);
     }
@@ -85,10 +82,9 @@ public class JwtUtil {
             throw new IllegalArgumentException("Token não pode ser nulo ou vazio");
         }
 
-        log.info("Extracting claims from token: {}", token);
 
         SecretKey key = getSigningKey();
-        log.info("Extracting, key: {}", key);
+
         return Jwts.parser()
                 .verifyWith(key)
                 .build()

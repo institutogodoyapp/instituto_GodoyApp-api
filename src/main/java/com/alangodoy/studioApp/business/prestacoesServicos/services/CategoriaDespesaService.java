@@ -70,7 +70,7 @@ public class CategoriaDespesaService {
 
     @Transactional
     public CategoriaDespesaResponseDTO atualizarCatDespesaParcialmente(Long id, Map<String, Object> updates) {
-        log.info("number: {}", id);
+
         CategoriaDespesa categoria = categoriaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada"));
 

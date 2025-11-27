@@ -239,7 +239,7 @@ public class AulaService {
                 .orElseThrow(() -> new EntityNotFoundException("Reposição não encontrada"));
 
         reposicao.setStatus(novoStatus);
-log.info(String.valueOf(reposicao.getStatus()));
+
         Aula aulaOriginal = aulaRepository.findById(reposicao.getAulaOriginal().getId())
                 .orElseThrow(() -> new RuntimeException("Aula original não encontrada"));
 

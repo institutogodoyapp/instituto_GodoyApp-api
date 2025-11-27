@@ -23,6 +23,7 @@ public class ProgressoTopicoRequestDTO {
     private LocalDate dataInicio;
     private LocalDate dataConclusao;
     private boolean concluido;
+    private Boolean ativo;
     private int ordem;
     @Builder.Default
     private LocalDateTime ultimaAtualizacao = LocalDateTime.now();

@@ -20,7 +20,7 @@ services:
     container_name: studio-api
     environment:
       SECRET_KEY: ${SECRET_KEY}
-      SPRING_PROFILES_ACTIVE: prod
+      SPRING_PROFILES_ACTIVE: dev
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/studio_musica
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres

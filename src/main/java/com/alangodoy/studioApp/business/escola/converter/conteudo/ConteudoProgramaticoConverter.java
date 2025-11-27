@@ -118,12 +118,12 @@ public class ConteudoProgramaticoConverter {
 
 
     public ConteudoProgramaticoResponseDTO toCPDTO(ConteudoProgramatico conteudo) {
-        log.info("id: {}", conteudo.getId());
+
         ConteudoProgramaticoResponseDTO dto = new ConteudoProgramaticoResponseDTO();
         dto.setId(conteudo.getId());
         dto.setStatus(conteudo.getStatus() == null ? StatusSoft.CRIADO : conteudo.getStatus());
         dto.setAtivo(conteudo.getAtivo());
-        log.info("conteudo satus: {}", conteudo.getStatus());
+
 
         // Se o instrumento tem ID ou algum campo relevante para o DTO
         if (conteudo.getInstrumento() != null) {

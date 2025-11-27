@@ -159,10 +159,24 @@ public class ProgressoService {
      * Busca todas as progressões de um aluno (pode retornar lista vazia se não houver)
      */
     public List<ProgressoAlunoResponseDTO> buscarTodasProgressoesAluno(Long alunoId) {
+
         return progressoAlunoRepository.findByAlunoIdWithDetails(alunoId).stream()
                 .map(progressoConverter::toProgressoAlunoDTO)
                 .toList();
+
+
     }
+//    public List<ProgressoAlunoResponseDTO> buscarTodasProgressoesAluno(Long alunoId) {
+//
+//        return progressoAlunoRepository.findByAlunoIdWithDetails(alunoId).stream()
+//                .filter(prog -> prog.getDisciplinas()
+//                        .stream()
+//                        .anyMatch(ProgressoDisciplina::getAtivo))
+//                .map(progressoConverter::toProgressoAlunoDTO)
+//                .toList();
+//
+//
+//    }
 
     // ========== MÉTODOS PRIVADOS ========== //
 
@@ -226,6 +240,16 @@ public class ProgressoService {
         }
 
         progressoAlunoRepository.saveAll(progressoes);
+    }
+
+    public void inativarProgressoDisciplina(Long disciplinaId) {
+        List<ProgressoDisciplina> disciplinaProg = progressoDisciplinaRepository.findByDisciplinaId(disciplinaId);
+
+        for (ProgressoDisciplina pd : disciplinaProg) {
+            pd.setAtivo(false);
+        }
+
+        progressoDisciplinaRepository.saveAll(disciplinaProg);
     }
 
     public void atualizarProgressoesComNovoTopico(Topico topico, Long disciplinaId) {

@@ -48,11 +48,10 @@ public class UsuarioController {
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@RequestBody UsuarioRequestDTO usuarioDTO) {
-        log.info("Tentativa de login para email: {}", usuarioDTO.getEmail());
+
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(usuarioDTO.getEmail(), usuarioDTO.getSenha())
         );
-        log.info("Tentativa de login para email: {}", authentication.getPrincipal());
 
         // Busca o usuário completo no banco
         Usuario usuario = usuarioRepository.findByEmail(usuarioDTO.getEmail())
@@ -83,9 +82,9 @@ public class UsuarioController {
             // 3. Apenas log para auditoria (opcional)
             try {
                 String username = jwtUtil.extrairEmailToken(token);
-                log.info("Usuário fez logout: {}", username);
+
             } catch (Exception e) {
-                log.info("Logout com token inválido/expirado");
+
             }
 
             // 4. Retorna sucesso - a invalidação real é feita pelo frontend
@@ -95,16 +94,14 @@ public class UsuarioController {
 
     @PostMapping("/refresh")
     public ResponseEntity<Map<String, String>> refreshToken(@RequestHeader("Authorization") String authorizationHeader) {
-        log.info("🔍 === REFRESH TOKEN DEBUG ===");
-        log.info("Authorization Header: {}", authorizationHeader);
+
 
         if (authorizationHeader == null || !authorizationHeader.startsWith(BEARER_PREFIX)) {
-            log.info("❌ Header Authorization inválido ou ausente");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
         String refreshToken = authorizationHeader.substring(7);
-        log.info("Refresh Token (limpo): {}", refreshToken);
+
 
         try {
             // DEBUG: Verifique o token
@@ -112,17 +109,11 @@ public class UsuarioController {
             String username = jwtUtil.extrairEmailToken(refreshToken);
             boolean isRefresh = jwtUtil.isRefreshToken(refreshToken);
 
-            log.info("🔍 Token Type: {}", tokenType);
-            log.info("🔍 Username: {}", username);
-            log.info("🔍 Is Refresh Token: {}", isRefresh);
-            log.info("🔍 Token expirado: {}", jwtUtil.isTokenExpired(refreshToken));
 
             if (!isRefresh) {
-                log.info("❌ Token não é do tipo refresh");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
 
-            log.info("✅ Token é válido - processando...");
 
             // Tenta carregar o usuário
             userDetailsService.loadUserByUsername(username);
@@ -135,18 +126,15 @@ public class UsuarioController {
                 String newAccessToken = jwtUtil.generateToken(usuario);
                 String newRefreshToken = jwtUtil.generateRefreshToken(usuario);
 
-                log.info("✅ Novos tokens gerados com sucesso");
 
                 return ResponseEntity.ok(Map.of(
                         "accessToken", BEARER_PREFIX + newAccessToken,
                         "refreshToken", BEARER_PREFIX + newRefreshToken
                 ));
             } else {
-                log.info("❌ Token inválido na validação final");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
         } catch (Exception e) {
-            log.info("❌ Exceção durante refresh: {}", e.getMessage());
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }

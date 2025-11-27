@@ -7,10 +7,10 @@ import com.alangodoy.studioApp.business.auth.dto.in.MudancaSenhaRequest;
 import com.alangodoy.studioApp.business.auth.dto.in.UsuarioRequestDTO;
 import com.alangodoy.studioApp.business.auth.dto.out.EnderecoResponseDTO;
 import com.alangodoy.studioApp.business.auth.dto.out.UsuarioResponseDTO;
+import com.alangodoy.studioApp.infrastructure.enums.auth.Role;
 import com.alangodoy.studioApp.infrastructure.exception.*;
 import com.alangodoy.studioApp.infrastructure.infraAuth.entity.Endereco;
 import com.alangodoy.studioApp.infrastructure.infraAuth.entity.Usuario;
-import com.alangodoy.studioApp.infrastructure.enums.auth.Role;
 import com.alangodoy.studioApp.infrastructure.infraAuth.repository.EnderecoRepository;
 import com.alangodoy.studioApp.infrastructure.infraAuth.repository.UsuarioRepository;
 import com.alangodoy.studioApp.infrastructure.security.JwtUtil;
@@ -21,7 +21,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -46,8 +45,6 @@ public class UsuarioService {
         // Setar os valores na ENTIDADE, não no DTO
         usuario.setRole(role);
         usuario.setSenha(senhaCodificada);
-
-        log.info("Salvando usuário com role: {} e endereco: {}", role, usuario.getEndereco());
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
         return usuarioConverter.paraUsuarioDTO(usuarioSalvo);
@@ -122,13 +119,6 @@ public class UsuarioService {
         return usuarioConverter.paraEnderecoDTO(enderecoRepository.save(endereco));
     }
 
-    private EnderecoResponseDTO cadastraEndereco(EnderecoRequestDTO dto) {
-        Endereco endereco = usuarioConverter.paraEnderecoEntity(dto);
-        Endereco enderecoEntity = enderecoRepository.save(endereco);
-
-        return usuarioConverter.paraEnderecoDTO(enderecoEntity);
-
-    }
 
 
     public List<UsuarioResponseDTO> listarTodos() {
@@ -163,7 +153,6 @@ public class UsuarioService {
 
         usuarioRepository.save(usuario);
 
-        log.info("Senha alterada com sucesso para o usuário: {}", mudancaSenhaDTO.getEmail());
     }
 
     private void validarDadosMudancaSenha(MudancaSenhaRequest mudancaSenhaDTO) {

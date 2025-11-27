@@ -55,7 +55,6 @@ public class MensalidadeService {
     public MensalidadeResponseDTO marcarComoPaga(Long idMensalidade, LocalDate dataPagamento) {
         Mensalidade mensalidade = mensalidadeRepository.findById(idMensalidade)
                 .orElseThrow(() -> new EntityNotFoundException("Mensalidade não encontrada"));
-
         if (mensalidade.getStatus() != StatusMensalidade.PAGA) {
 
             registrarHistorico(mensalidade);
@@ -155,8 +154,6 @@ public class MensalidadeService {
     @Transactional
     public ConfigResponseDTO criarOuAtualizarConfiguracao(BigDecimal valorMensalidade, Integer diaVencimento) {
         ConfigMensalidade config = configuracaoRepository.findConfiguracao();
-        log.info("valor Mensalidade che: " + valorMensalidade);
-        log.info("valor Mensalidade che: " + diaVencimento);
         if (config == null) {
             config = new ConfigMensalidade();
         }
@@ -164,7 +161,7 @@ public class MensalidadeService {
         config.setValorMensalidade(valorMensalidade);
         config.setDiaVencimento(diaVencimento);
         config.setUltimaAtualizacao(LocalDate.now());
-log.info("valor Mensalidade: " + valorMensalidade);
+
         return mensalidadeConverter.fromEntity(configuracaoRepository.save(config));
     }
 

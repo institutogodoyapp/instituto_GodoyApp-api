@@ -42,7 +42,7 @@ public class DespesaEscolaService {
         despesa.setValor(despesaDTO.getValor());
         despesa.setData(despesaDTO.getData());
 
-        log.info("Categoria id: {}", despesaDTO.getCategoriaId());
+
 
         CategoriaDespesasEscola categoria = categoriaRepository.findById(despesaDTO.getCategoriaId())
                 .orElseThrow(() -> new RuntimeException("Categoria não encontrada"));

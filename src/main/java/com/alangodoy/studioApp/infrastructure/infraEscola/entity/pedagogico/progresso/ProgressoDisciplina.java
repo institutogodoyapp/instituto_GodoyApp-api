@@ -6,10 +6,7 @@ import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grad
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusProgresso;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusTopico;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -59,12 +56,14 @@ public class ProgressoDisciplina {
     @Column(name = "progresso", precision = 5, scale = 2)
     private BigDecimal progresso = BigDecimal.ZERO;
 
-
     @Column(length = 1000)
     private String observacoes;
 
     @OneToMany(mappedBy = "progressoDisciplina", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProgressoTopico> topicos = new ArrayList<>();
+
+
+    private Boolean ativo = true;
 
     public void verificarConclusaoAutomatica() {
         if (topicos == null || topicos.isEmpty()) {

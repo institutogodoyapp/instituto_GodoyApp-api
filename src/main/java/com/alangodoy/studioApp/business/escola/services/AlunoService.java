@@ -52,7 +52,7 @@ public class AlunoService {
     @Transactional
     public AlunoResponseDTO cadastrarAluno(@Valid AlunoRequestDTO alunoDTO) {
 
-        log.info("Iniciando aluno{}", alunoDTO.getProfessorId());
+
         validarDados(alunoDTO);
         validarHorarioDisponivel(alunoDTO);
 
@@ -181,7 +181,7 @@ public class AlunoService {
 
     private void validarHorarioDisponivel(AlunoRequestDTO alunoDTO) {
         Aluno aluno = alunoConverter.toEntity(alunoDTO);
-        log.info("Validando aluno: {}", aluno.getNome());
+
         boolean ocupado = aulaRepository.existsByProfessorAndDiaSemanaAulaAndHorarioAula(aluno.getProfessor(),alunoDTO.getDiaSemanaAula(), alunoDTO.getHorarioAula());
 
         if (ocupado) {
@@ -243,7 +243,6 @@ public class AlunoService {
 
     private void validarDisponibilidadeProfessor(Professor professor, DayOfWeek diaSemana, LocalTime horario) {
         // Verifica se o professor já tem aula no mesmo horário
-        log.info("professor: " + professor.getNome());
         boolean horarioOcupado = aulaRepository.existsByProfessorAndDiaSemanaAulaAndHorarioAula(
                 professor,
                 diaSemana,

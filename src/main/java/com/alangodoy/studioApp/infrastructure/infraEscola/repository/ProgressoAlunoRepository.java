@@ -10,7 +10,7 @@ import java.util.Optional;
 @Repository
 public interface ProgressoAlunoRepository extends JpaRepository<ProgressoAluno, Long> {
 
-        @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas WHERE pa.aluno.id = :alunoId")
+        @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas d WHERE pa.aluno.id = :alunoId And d.ativo = true")
         List<ProgressoAluno> findByAlunoIdWithDetails(Long alunoId);
 
         @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas WHERE pa.id = :id")

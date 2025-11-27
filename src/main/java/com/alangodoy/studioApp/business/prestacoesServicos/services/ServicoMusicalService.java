@@ -98,7 +98,7 @@ public class ServicoMusicalService {
         }
         try {
             EntityUpdate.updatePartialEntity(servico, updates);
-            log.info("preco por hora: {} ", servico.getPrecoHora());
+
             return converter.toDTO(repository.save(servico));
         } catch (IllegalAccessException e) {
             throw new ConflitException("Erro ao atualizar categoria: " + e.getMessage());

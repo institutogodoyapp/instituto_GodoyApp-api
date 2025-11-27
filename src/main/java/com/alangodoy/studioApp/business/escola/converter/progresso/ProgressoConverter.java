@@ -50,6 +50,7 @@ public class ProgressoConverter {
         dto.setUltimaAtualizacao(LocalDate.from(entity.getUltimaAtualizacao()));
         dto.setPercentualConclusao(entity.getPercentualConclusao());
 
+
         // Mapeamento das disciplinas
         if (entity.getDisciplinas() != null) {
             dto.setDisciplinas(entity.getDisciplinas().stream()
@@ -80,6 +81,7 @@ public class ProgressoConverter {
         dto.setDataConclusao(progressao.getDataConclusao());
         dto.setConcluido(progressao.isConcluido());
         dto.setProgresso(progressao.getProgresso());
+        dto.setAtivo(progressao.getAtivo());
 
         return dto;
     }

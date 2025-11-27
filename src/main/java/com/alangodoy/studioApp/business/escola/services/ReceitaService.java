@@ -63,8 +63,6 @@ public class ReceitaService {
 
     public ReceitaEscolaResponseDTO consultarReceitaDoMes(int ano, int mes) {
 
-        log.info("Consultando receita por mes de " + mes);
-        log.info("Consultando receita por ano de " + ano);
         // Validação do ano
         if (ano < 2000 || ano > LocalDate.now().getYear() + 1) {
             throw new ConflitException("Ano inválido");

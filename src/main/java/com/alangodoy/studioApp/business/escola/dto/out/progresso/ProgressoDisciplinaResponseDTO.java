@@ -22,6 +22,7 @@ public class ProgressoDisciplinaResponseDTO {
     private Long disciplinaId;
     private String disciplinaNome;
     private StatusProgresso status;
+    private Boolean ativo;
     private boolean concluida;
 
     @JsonFormat(pattern = "dd/MM/yyyy")

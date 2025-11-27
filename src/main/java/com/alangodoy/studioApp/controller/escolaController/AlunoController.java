@@ -28,7 +28,6 @@ public class AlunoController {
 
     @PostMapping
     public ResponseEntity<AlunoResponseDTO> cadastrarAluno(@RequestBody @Valid AlunoRequestDTO alunoDTO) {
-        log.info("criar aluno: {}", alunoDTO);
         AlunoResponseDTO response = alunoService.cadastrarAluno(alunoDTO);
         return ResponseEntity.ok(response);
     }

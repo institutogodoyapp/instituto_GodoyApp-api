@@ -54,28 +54,21 @@ public class Instrumento {
 
     @Transient
     public ConteudoProgramatico getConteudoAtivo() {
-        log.info("getConteudoAtivo - Quantidade de conteúdos: {}",
-                this.conteudoProgramatico != null ? this.conteudoProgramatico.size() : 0);
 
         if (this.conteudoProgramatico == null || this.conteudoProgramatico.isEmpty()) {
-            log.warn("Nenhum conteúdo programático encontrado");
+
             return null;
         }
 
         // Log detalhado de todos os conteúdos
         for (ConteudoProgramatico conteudo : this.conteudoProgramatico) {
-            log.info("Conteudo ID: {}, Ativo: {}, Nome: {}",
-                    conteudo != null ? conteudo.getId() : "null",
-                    conteudo != null ? conteudo.getAtivo() : "null",
-                    conteudo != null ? conteudo.getStatus() : "null");
+
 
             if (conteudo != null && conteudo.getAtivo()) {
-                log.info("Conteúdo ativo encontrado: ID {}", conteudo.getId());
                 return conteudo;
             }
         }
 
-        log.warn("Nenhum conteúdo programático ativo encontrado");
         return null;
     }
 
