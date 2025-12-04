@@ -88,6 +88,7 @@ public class ProgressoDisciplina {
         calcularProgresso();
     }
 
+
     // Método para atualizar progresso
     public void calcularProgresso() {
         if (topicos == null || topicos.isEmpty()) {

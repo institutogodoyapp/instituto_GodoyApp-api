@@ -2,6 +2,7 @@ package com.alangodoy.studioApp.infrastructure.infraEscola.entity;
 
 
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -37,6 +38,11 @@ public class Professor {
     @Column(nullable = false)
     @Builder.Default
     private StatusSoft statusEntity = StatusSoft.CRIADO;
+
+    @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
+    @JsonIgnore
+    private Set<Aluno> alunos = new HashSet<>();
 
     @ManyToMany
     @Builder.Default

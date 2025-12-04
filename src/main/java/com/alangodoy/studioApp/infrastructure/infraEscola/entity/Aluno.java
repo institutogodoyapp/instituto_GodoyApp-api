@@ -6,6 +6,7 @@ import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grad
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.Disciplina;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.progresso.ProgressoAluno;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
@@ -54,6 +55,7 @@ public class Aluno {
 
 
     @ManyToOne
+    @JsonIgnore
     @JoinColumn(name = "professor_id")
     private Professor professor;
 

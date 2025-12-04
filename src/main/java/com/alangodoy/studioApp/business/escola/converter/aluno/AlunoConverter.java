@@ -1,3 +1,4 @@
+
 package com.alangodoy.studioApp.business.escola.converter.aluno;
 
 
@@ -46,6 +47,7 @@ public class AlunoConverter {
         dto.setCpf(entity.getCpf());
         dto.setEmail(entity.getEmail());
         dto.setTelefone(entity.getTelefone());
+        dto.setAtivo(entity.isAtivo());
         dto.setDataCadastro(entity.getDataCadastro());
         dto.setStatusEntity(entity.getStatusEntity() == null ?  StatusSoft.CRIADO : entity.getStatusEntity());
 

@@ -55,6 +55,12 @@ public class AlunoController {
 
     @GetMapping
     public ResponseEntity<List<AlunoResponseDTO>> listarTodosAlunos() {
+        return ResponseEntity.ok(alunoService.listarTodosMesmo());
+    }
+
+
+    @GetMapping("/ativos")
+    public ResponseEntity<List<AlunoResponseDTO>> listarTodosAlunosAtivos() {
         return ResponseEntity.ok(alunoService.listarTodos());
     }
 

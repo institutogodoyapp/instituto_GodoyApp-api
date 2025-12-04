@@ -3,14 +3,18 @@ package com.alangodoy.studioApp.business.escola.converter.aluno;
 
 import com.alangodoy.studioApp.business.escola.converter.instrumento.InstrumentoConverter;
 import com.alangodoy.studioApp.business.escola.dto.in.aluno.ProfessorRequestDTO;
+import com.alangodoy.studioApp.business.escola.dto.out.aluno.AlunoResponseDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.aluno.ProfessorResponseDTO;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aluno;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aula;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Instrumento;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Professor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -18,6 +22,9 @@ import java.util.stream.Collectors;
 public class ProfessorConverter {
 
     private final InstrumentoConverter instrumentoConverter;
+    private final AulaConverter aulaConverter;
+    private final MensalidadeConverter mensalidadeConverter;
+
 
     public Professor toEntity(ProfessorResponseDTO dto) {
         if (dto == null) return null;
@@ -66,6 +73,9 @@ public class ProfessorConverter {
         dto.setInstrumentosIds(entity.getInstrumentos().stream()
                 .map(Instrumento::getId)
                 .collect(Collectors.toSet()));
+        dto.setAlunos(entity.getAlunos().stream()
+                .map(this::toAlunoDTO)
+                .collect(Collectors.toSet()));
 
 
         return dto;
@@ -77,5 +87,22 @@ public class ProfessorConverter {
                 .map(this::toDTO)
                 .toList();
     }
-}
 
+
+    public AlunoResponseDTO toAlunoDTO(Aluno entity) {
+        if (entity == null) return null;
+
+        AlunoResponseDTO dto = new AlunoResponseDTO();
+        dto.setId(entity.getId());
+        dto.setNome(entity.getNome());
+        dto.setCpf(entity.getCpf());
+        dto.setEmail(entity.getEmail());
+        dto.setTelefone(entity.getTelefone());
+        dto.setDataCadastro(entity.getDataCadastro());
+        dto.setStatusEntity(entity.getStatusEntity() == null ?  StatusSoft.CRIADO : entity.getStatusEntity());
+
+
+        return dto;
+    }
+
+}

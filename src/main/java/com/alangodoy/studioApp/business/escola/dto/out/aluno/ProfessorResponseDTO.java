@@ -2,6 +2,8 @@ package com.alangodoy.studioApp.business.escola.dto.out.aluno;
 
 import com.alangodoy.studioApp.business.escola.dto.out.instrumento.InstrumentoResponseDTO;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aluno;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
 import java.util.HashSet;
@@ -27,4 +29,7 @@ public class ProfessorResponseDTO {
     @Builder.Default
     private Set<InstrumentoResponseDTO> instrumentos = new HashSet<>();
     private Set<Long> instrumentosIds;
+
+    @Builder.Default
+    private Set<AlunoResponseDTO> alunos = new HashSet<>();
 }

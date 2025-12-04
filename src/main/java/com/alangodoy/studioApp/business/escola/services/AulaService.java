@@ -1,11 +1,9 @@
 package com.alangodoy.studioApp.business.escola.services;
 
-import com.alangodoy.studioApp.business.escola.converter.aluno.AlunoConverter;
 import com.alangodoy.studioApp.business.escola.converter.aluno.AulaConverter;
 import com.alangodoy.studioApp.business.escola.converter.aluno.HistoricoStatusReposicaoConverter;
 import com.alangodoy.studioApp.business.escola.converter.aluno.ReposicaoConverter;
 import com.alangodoy.studioApp.business.escola.dto.in.ReposicaoRequestDTO;
-import com.alangodoy.studioApp.business.escola.dto.in.aluno.AulaFilterDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.HistoricoStatusReposicaoResponseDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.HorarioDisponivelDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.ReposicaoResponseDTO;
@@ -23,7 +21,6 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -36,7 +33,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

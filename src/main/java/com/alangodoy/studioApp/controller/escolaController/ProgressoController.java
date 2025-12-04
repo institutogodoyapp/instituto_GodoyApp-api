@@ -73,4 +73,12 @@ public class ProgressoController {
         );
     }
 
+    @DeleteMapping("/{progressoDisciplinaId}/delete")
+    public ResponseEntity<Void> deletardiscProg(
+            @PathVariable Long progressoDisciplinaId) {
+        progressoService.inativarProgressoDisciplinaPorId(progressoDisciplinaId);
+        return ResponseEntity.ok().build();
+    }
+
+
 }

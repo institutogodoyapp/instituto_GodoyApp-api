@@ -2,7 +2,9 @@ package com.alangodoy.studioApp.business.escola.dto.in.aluno;
 
 
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aluno;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Instrumento;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -38,4 +40,7 @@ public class ProfessorRequestDTO {
     private Long instrumentoId;
     @Builder.Default
     private Set<Long> instrumentosIds = new HashSet<>();
+    @Builder.Default
+    @JsonIgnore
+    private Set<Aluno> alunos = new HashSet<>();
 }

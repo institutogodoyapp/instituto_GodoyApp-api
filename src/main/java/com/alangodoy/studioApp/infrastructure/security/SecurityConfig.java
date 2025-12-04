@@ -33,7 +33,7 @@ public class SecurityConfig {
     public static final String SECURITY_SCHEME = "bearerAuth";
 
 
-    private static final String CORS_URL = "https://localhost:3000";
+    private static final String CORS_URL = "https://institutomusical-alan-godoy.vercel.app";
     // Instâncias de JwtUtil e UserDetailsService injetadas pelo Spring
     private final JwtUtil jwtUtil;
     private final UserDetailsService userDetailsService;

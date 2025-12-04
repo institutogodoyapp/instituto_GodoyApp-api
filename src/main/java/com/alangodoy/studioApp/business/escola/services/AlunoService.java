@@ -9,6 +9,7 @@ import com.alangodoy.studioApp.infrastructure.EntityUpdate;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusAula;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusMensalidade;
 import com.alangodoy.studioApp.infrastructure.exception.ConflitException;
+import com.alangodoy.studioApp.infrastructure.exception.DadosInvalidosException;
 import com.alangodoy.studioApp.infrastructure.exception.HorarioIndisponivelException;
 import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundException;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aluno;
@@ -28,10 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -42,11 +40,10 @@ public class AlunoService {
     private final AulaConverter aulaConverter;
     private final AlunoRepository alunoRepository;
     private final AlunoConverter alunoConverter;
-    private final ProgressoAlunoRepository progressoAlunoRepository;
     private final MensalidadeRepository mensalidadeRepository;
     private final InstrumentoRepository instrumentoRepository;
-    private final ProfessorRepository professorRepository;
     private final ProgressoService progressoService;
+    private final ProfessorRepository professorRepository;
     private final ProfessorService professorService;
 
     @Transactional
@@ -85,7 +82,8 @@ public class AlunoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Aluno não encontrado"));
 
         aluno.setAtivo(false);
-
+        aluno.getAulas().clear();
+        aluno.getMensalidades().removeIf(mensalidade -> mensalidade.getStatus() == StatusMensalidade.ABERTA);
         instrumento.decrementarQuantidadeAlunos();
 
         alunoRepository.save(aluno);
@@ -121,30 +119,65 @@ public class AlunoService {
                 .toList();
     }
 
+    public List<AlunoResponseDTO> listarTodosMesmo() {
+        return alunoRepository.findAll()
+                .stream()
+                .map(alunoConverter::toDTO)  // Usando o construtor especial
+                .toList();
+    }
+
 
     @Transactional
     public AlunoResponseDTO atualizarParcialmente(Long id, Map<String, Object> updates) {
         Aluno aluno = alunoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("aluno não encontrada"));
+
+        boolean ativoAnterior = aluno.isAtivo();
+        String InstrumentoAnterior = aluno.getInstrumento().getNome();
         // Validação especial para nome único
         if (updates.containsKey("nome")) {
             String novoNome = (String) updates.get("nome");
             if (!aluno.getNome().equals(novoNome) && alunoRepository.existsByNome(novoNome)) {
-                throw new ConflitException("Já existe uma aluno com este nome");
+                throw new ConflitException("Já existe um aluno com este nome");
             }
+        }
+
+        // Tratamento especial para reativar aluno via soft delete
+        boolean reativado = false;
+        if (updates.containsKey("ativo")) {
+            boolean ativoNovo = Boolean.parseBoolean(updates.get("ativo").toString());
+            aluno.setAtivo(ativoNovo);
+            updates.remove("ativo");
+            reativado = !ativoAnterior && ativoNovo;
         }
 
         String instrumentoKey = "instrumentoId";
         // Tratamento especial para instrumentoId
         if (updates.containsKey(instrumentoKey)) {
             Long instrumentoId = Long.valueOf(updates.get(instrumentoKey).toString());
-            Instrumento instrumento = instrumentoRepository.findById(instrumentoId)
+            Instrumento instrumentoNovo = instrumentoRepository.findById(instrumentoId)
                     .orElseThrow(() -> new ResourceNotFoundException("Instrumento não encontrado"));
-            aluno.setInstrumento(instrumento);
+            aluno.setInstrumento(instrumentoNovo);
             updates.remove(instrumentoKey); // Remove para não tentar atualizar via reflection
         }
+
+        String professorKey = "professorId";
+        // Tratamento especial para instrumentoId
+        if (updates.containsKey(professorKey)) {
+            Long professorId = Long.valueOf(updates.get(professorKey).toString());
+            Professor professorNovo = professorRepository.findById(professorId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Instrumento não encontrado"));
+            aluno.setProfessor(professorNovo);
+            updates.remove(professorKey); // Remove para não tentar atualizar via reflection
+            for (Aula aula : aluno.getAulas()) {
+                aula.setProfessor(professorNovo);
+            }
+        }
+
         String diaSemanaKey = "diaSemanaAula";
         String horarioKey = "horarioAula";
+        DayOfWeek diaAula = DayOfWeek.valueOf(updates.get(diaSemanaKey).toString());
+       LocalTime horaAula = LocalTime.parse(updates.get(horarioKey).toString());
         // Tratamento especial para diaSemanaAula e horarioAula - aplica a TODAS as aulas
         if ((updates.containsKey(diaSemanaKey) || updates.containsKey(horarioKey))
                 && !aluno.getAulas().isEmpty()) {
@@ -170,19 +203,42 @@ public class AlunoService {
             updates.remove(diaSemanaKey);
             updates.remove(horarioKey);
         }
+
         try {
             EntityUpdate.updatePartialEntity(aluno, updates);
-            return alunoConverter.toDTO(alunoRepository.save(aluno));
+            Aluno alunoSalvo = alunoRepository.save(aluno);
+
+            boolean instrumentoNaoAlterado = InstrumentoAnterior.equals(alunoSalvo.getInstrumento().getNome());
+            if (reativado) {
+
+                Aluno alunoCompleto = ativarALuno(alunoSalvo, instrumentoNaoAlterado, diaAula, horaAula);
+                return alunoConverter.toDTO(alunoCompleto);
+            } else {
+                return alunoConverter.toDTO(alunoSalvo);
+            }
         } catch (IllegalAccessException e) {
             throw new ConflitException("Erro ao atualizar aluno: " + e.getMessage());
         }
     }
 
+    private Aluno ativarALuno(Aluno aluno, boolean instrumentoNaoAlterado, DayOfWeek diaAula, LocalTime horaAula) {
+
+        // Após salvar, chamar os métodos para gerar aula e mensalidade
+        criarRecorrenciaDeAulas(aluno, aluno.getProfessor(), diaAula, horaAula);
+        Mensalidade mensalidade = criarMensalidade(aluno);
+        atualizarAlunoComMensalidade(aluno, mensalidade);
+        if (!instrumentoNaoAlterado) {
+            progressoService.iniciarProgressao(aluno.getId(), aluno.getInstrumento().getId());
+        }
+
+
+        return aluno;
+    }
 
     private void validarHorarioDisponivel(AlunoRequestDTO alunoDTO) {
         Aluno aluno = alunoConverter.toEntity(alunoDTO);
 
-        boolean ocupado = aulaRepository.existsByProfessorAndDiaSemanaAulaAndHorarioAula(aluno.getProfessor(),alunoDTO.getDiaSemanaAula(), alunoDTO.getHorarioAula());
+        boolean ocupado = aulaRepository.existsByProfessorAndDiaSemanaAulaAndHorarioAula(aluno.getProfessor(), alunoDTO.getDiaSemanaAula(), alunoDTO.getHorarioAula());
 
         if (ocupado) {
             throw new HorarioIndisponivelException("Horário já ocupado por outro aluno");
@@ -215,6 +271,7 @@ public class AlunoService {
         aluno.setInstrumento(instrumento);
         aluno.setNome(dto.getNome());
         aluno.setCpf(dto.getCpf());
+        aluno.setAtivo(true);
         aluno.setEmail(dto.getEmail());
         aluno.setTelefone(dto.getTelefone());
 
@@ -232,6 +289,9 @@ public class AlunoService {
     }
 
     private void atualizarAlunoComMensalidade(Aluno aluno, Mensalidade mensalidade) {
+        if (!aluno.isAtivo()) {
+            throw new DadosInvalidosException("Aluno Inativo!");
+        }
         if (aluno.getMensalidades() == null) {
             aluno.setMensalidades(new HashSet<>());
         }
@@ -263,21 +323,22 @@ public class AlunoService {
 
         for (LocalDate data = dataInicial; !data.isAfter(dataFinal); data = data.plusWeeks(1)) {
             LocalDateTime dataHoraAula = LocalDateTime.of(data, horarioAula);
+            if (aluno.isAtivo()) {
+                // Verifica se já não existe uma aula nesse horário (evitar duplicação)
+                if (!aulaRepository.existsByAlunoAndProfessorAndDataHora(aluno, professor, dataHoraAula)) {
+                    Aula aula = new Aula();
+                    aula.setAluno(aluno);
+                    aula.setProfessor(professor);
+                    aula.setDataHora(dataHoraAula);
+                    aula.setDiaSemanaAula(diaSemana);
+                    aula.setHorarioPadrao(horarioAula);
+                    aula.setHorarioAula(horarioAula);
+                    aula.setObservacoes("Aula inicial do plano de ensino");
+                    aula.setRecorrente(true);
+                    aula.setStatus(StatusAula.AGENDADA);
 
-            // Verifica se já não existe uma aula nesse horário (evitar duplicação)
-            if (!aulaRepository.existsByAlunoAndProfessorAndDataHora(aluno, professor, dataHoraAula)) {
-                Aula aula = new Aula();
-                aula.setAluno(aluno);
-                aula.setProfessor(professor);
-                aula.setDataHora(dataHoraAula);
-                aula.setDiaSemanaAula(diaSemana);
-                aula.setHorarioPadrao(horarioAula);
-                aula.setHorarioAula(horarioAula);
-                aula.setObservacoes("Aula inicial do plano de ensino");
-                aula.setRecorrente(true);
-                aula.setStatus(StatusAula.AGENDADA);
-
-                aulaRepository.save(aula);
+                    aulaRepository.save(aula);
+                }
             }
         }
     }
@@ -300,18 +361,19 @@ public class AlunoService {
                 // Gera aulas semanais até a dataFinal
                 for (LocalDate data = dataUltimaAula.plusWeeks(1); !data.isAfter(dataFinal); data = data.plusWeeks(1)) {
                     LocalDateTime novaDataHora = LocalDateTime.of(data, aula.getHorarioAula());
+                    if (aluno.isAtivo()) {
+                        if (!aulaRepository.existsByAlunoAndProfessorAndDataHora(aluno, aula.getProfessor(), novaDataHora)) {
+                            Aula novaAula = new Aula();
+                            novaAula.setAluno(aluno);
+                            novaAula.setProfessor(aula.getProfessor());
+                            novaAula.setDataHora(novaDataHora);
+                            novaAula.setDiaSemanaAula(aula.getDiaSemanaAula());
+                            novaAula.setHorarioPadrao(aula.getHorarioAula());
+                            novaAula.setRecorrente(true);
+                            novaAula.setStatus(StatusAula.AGENDADA);
 
-                    if (!aulaRepository.existsByAlunoAndProfessorAndDataHora(aluno, aula.getProfessor(), novaDataHora)) {
-                        Aula novaAula = new Aula();
-                        novaAula.setAluno(aluno);
-                        novaAula.setProfessor(aula.getProfessor());
-                        novaAula.setDataHora(novaDataHora);
-                        novaAula.setDiaSemanaAula(aula.getDiaSemanaAula());
-                        novaAula.setHorarioPadrao(aula.getHorarioAula());
-                        novaAula.setRecorrente(true);
-                        novaAula.setStatus(StatusAula.AGENDADA);
-
-                        aulaRepository.save(novaAula);
+                            aulaRepository.save(novaAula);
+                        }
                     }
                 }
             }

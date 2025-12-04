@@ -9,7 +9,7 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: validate  # IMPORTANTE: não usar update em produção
+      ddl-auto: update #validate  # IMPORTANTE: não usar update em produção
     show-sql: false
     properties:
       hibernate:

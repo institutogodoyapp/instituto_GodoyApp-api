@@ -37,6 +37,7 @@ public class AlunoResponseDTO {
     private String telefone;
     private StatusSoft statusEntity;
     private String instrumentoNome;
+    private boolean ativo;
 
 
     @Builder.Default

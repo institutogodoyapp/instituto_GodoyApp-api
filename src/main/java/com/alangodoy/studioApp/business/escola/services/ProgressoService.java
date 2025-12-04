@@ -1,10 +1,7 @@
 package com.alangodoy.studioApp.business.escola.services;
 
 import com.alangodoy.studioApp.business.escola.converter.progresso.ProgressoConverter;
-import com.alangodoy.studioApp.business.escola.dto.out.progresso.ProgressoAlunoResponseDTO;
-import com.alangodoy.studioApp.business.escola.dto.out.progresso.ProgressoDetalhadoResponseDTO;
-import com.alangodoy.studioApp.business.escola.dto.out.progresso.ProgressoResumoResponseDTO;
-import com.alangodoy.studioApp.business.escola.dto.out.progresso.ProgressoTopicoResponseDTO;
+import com.alangodoy.studioApp.business.escola.dto.out.progresso.*;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusProgresso;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusTopico;
 import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundException;
@@ -166,17 +163,15 @@ public class ProgressoService {
 
 
     }
-//    public List<ProgressoAlunoResponseDTO> buscarTodasProgressoesAluno(Long alunoId) {
-//
-//        return progressoAlunoRepository.findByAlunoIdWithDetails(alunoId).stream()
-//                .filter(prog -> prog.getDisciplinas()
-//                        .stream()
-//                        .anyMatch(ProgressoDisciplina::getAtivo))
-//                .map(progressoConverter::toProgressoAlunoDTO)
-//                .toList();
-//
-//
-//    }
+
+    public void inativarProgressoDisciplinaPorId(Long progressoDisciplinaId) {
+        ProgressoDisciplina progresso = progressoDisciplinaRepository
+                .findById(progressoDisciplinaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Não encontrado"));
+
+        progresso.setAtivo(false);
+        progressoDisciplinaRepository.save(progresso);
+    }
 
     // ========== MÉTODOS PRIVADOS ========== //
 

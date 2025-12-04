@@ -33,7 +33,9 @@ public interface InstrumentoRepository extends JpaRepository<Instrumento, Long> 
    List<Instrumento> findByTipo(InstrumentoTipo tipo);
 
    // Buscar apenas os instrumentos de um professor
-   @Query("SELECT p.instrumentos FROM Professor p WHERE p.id = :professorId")
+   @Query("SELECT p.instrumentos FROM Professor p " +
+           "JOIN p.instrumentos i " +
+           "WHERE p.id = :professorId AND i.ativo = true")
    List<Instrumento> findInstrumentosByProfessorId(@Param("professorId") Long professorId);
 
 
@@ -52,7 +54,7 @@ public interface InstrumentoRepository extends JpaRepository<Instrumento, Long> 
            "conteudoProgramatico.disciplinas",
            "conteudoProgramatico.disciplinas.topicos"
    })
-   @Query("SELECT DISTINCT i FROM Instrumento i WHERE i.id = :id")
+   @Query("SELECT DISTINCT i FROM Instrumento i WHERE i.id = :id AND i.ativo = true")
    Optional<Instrumento> findWithConteudoCompletoById(Long id);
 
    // Busca instrumento ativo com conteúdo programático básico

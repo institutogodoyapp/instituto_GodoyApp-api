@@ -53,6 +53,7 @@ public class ProgressoTopico {
     @Builder.Default
     private BigDecimal progresso = BigDecimal.ZERO;
 
+    @Builder.Default
     private Boolean ativo = true;
     @Column(length = 1000)
     private String observacoes;
