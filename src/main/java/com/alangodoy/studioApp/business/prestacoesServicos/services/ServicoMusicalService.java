@@ -83,14 +83,14 @@ public class ServicoMusicalService {
             }
 
         }
-        String precoHoraKey = "precoHora";
+        String precoHoraKey = "preco";
         if (updates.containsKey(precoHoraKey)) {
             Object preco = updates.get(precoHoraKey);
 
             try {
-                BigDecimal precoHora = MonetaryConverter.convertSafely(preco);
+                BigDecimal precoNew = MonetaryConverter.convertSafely(preco);
 
-                servico.setPrecoHora(precoHora);
+                servico.setPreco(precoNew);
                 updates.remove(precoHoraKey);
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("Formato inválido para precoHora: " + preco);

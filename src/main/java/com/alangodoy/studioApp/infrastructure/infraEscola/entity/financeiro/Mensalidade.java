@@ -8,6 +8,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,10 +44,13 @@ public class Mensalidade {
 
 
     @Column(name = "data_ultima_utilização")
-    private LocalDate dataUltimaAtualizacao;
+    private LocalDateTime dataUltimaAtualizacao;
 
     @Column(nullable = false)
     private Integer ano;
+
+    @Builder.Default
+    private Boolean ativo = true;
 
 
     @Enumerated(EnumType.STRING)

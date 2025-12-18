@@ -23,11 +23,6 @@ public class MensalidadeController {
     private final MensalidadeService mensalidadeService;
 
 
-    @PostMapping("/mensalidade/atualizar-mensalidades")
-    public ResponseEntity<Void> atualizarMensalidades(@RequestParam BigDecimal novoValor) {
-        mensalidadeService.atualizarValorGlobal(novoValor);
-        return ResponseEntity.ok().build();
-    }
 
     @GetMapping("/mensalidade/{alunoId}")
     public ResponseEntity<List<MensalidadeResponseDTO>> listarMensalidadesPorAluno(@PathVariable Long alunoId) {

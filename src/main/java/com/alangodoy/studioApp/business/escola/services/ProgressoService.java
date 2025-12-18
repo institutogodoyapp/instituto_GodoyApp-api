@@ -4,8 +4,10 @@ import com.alangodoy.studioApp.business.escola.converter.progresso.ProgressoConv
 import com.alangodoy.studioApp.business.escola.dto.out.progresso.*;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusProgresso;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusTopico;
+import com.alangodoy.studioApp.infrastructure.exception.ConflitException;
 import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundException;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aluno;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.AlunoInstrumento;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Instrumento;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.Disciplina;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.Topico;
@@ -33,9 +35,9 @@ public class ProgressoService {
     private final ProgressoDisciplinaRepository progressoDisciplinaRepository;
     private final ProgressoTopicoRepository progressoTopicoRepository;
     private final AlunoRepository alunoRepository;
+    private final AlunoInstrumentoRepository alunoInstRepository;
     private final InstrumentoRepository instrumentoRepository;
     private final ProgressoConverter progressoConverter;
-
 
 
     // ========== MÉTODOS PRINCIPAIS ========== //
@@ -59,6 +61,60 @@ public class ProgressoService {
 
         return progressoConverter.toProgressoAlunoDTO(salvo);
     }
+
+    @Transactional
+    public ProgressoAlunoResponseDTO iniciarProgressaoPorMatricula(Long alunoInstrumentoId) {
+        // 1) Busca a matrícula
+        AlunoInstrumento matricula = alunoInstRepository.findById(alunoInstrumentoId)
+                .orElseThrow(() -> new ResourceNotFoundException("matricula não encontrada"));
+
+        Long alunoId = matricula.getAluno().getId();
+        Long instrumentoId = matricula.getInstrumento().getId();
+
+        // 2) Garante que ainda não existe progresso pra essa matrícula
+        validarExistenciaProgressao(alunoId, instrumentoId);
+        // 3) Busca o instrumento com conteúdo pedagógico completo
+        Instrumento instrumento = instrumentoRepository.findWithConteudoCompletoByIdAndAtivoTrue(instrumentoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Instrumento não encontrado"));
+        // 4) Cria a progressão totalmente ligada à matrícula
+
+        ProgressoAluno progresso = criarNovaProgressaoPorMatricula(matricula, instrumento);
+        ProgressoAluno salvo = progressoAlunoRepository.save(progresso);
+        // 5) (Opcional) liga o outro lado da relação
+        matricula.setProgressoAluno(salvo);
+        // 6) Retorna DTO
+        return progressoConverter.toProgressoAlunoDTO(salvo);
+    }
+
+
+    private ProgressoAluno criarNovaProgressaoPorMatricula(AlunoInstrumento matricula, Instrumento instrumento) {
+
+        ProgressoAluno progressao = new ProgressoAluno();
+
+        // liga todas as referências importantes
+        progressao.setAluno(matricula.getAluno());
+        progressao.setInstrumento(instrumento);
+        progressao.setAlunoInstrumento(matricula);
+
+        progressao.setStatus(StatusProgresso.NAO_INICIADA);
+        progressao.setConcluido(false);
+        progressao.setDataInicio(LocalDate.now());
+        progressao.setUltimaAtualizacao(LocalDateTime.now());
+        progressao.setProgressoGeral(BigDecimal.ZERO);
+        progressao.setPercentualConclusao(0.0);
+
+        // monta as disciplinas e tópicos do conteúdo ativo do instrumento
+        instrumento.getConteudoAtivo().getDisciplinas().forEach(disciplina -> {
+            ProgressoDisciplina pd = criarProgressoDisciplina(progressao, disciplina);
+            disciplina.getTopicos().forEach(topico ->
+                    pd.getTopicos().add(criarProgressoTopico(pd, topico))
+            );
+            progressao.getDisciplinas().add(pd);
+        });
+
+        return progressao;
+    }
+
     @Transactional
     public ProgressoTopicoResponseDTO iniciarTopico(Long alunoId, Long topicoId) {
         alunoRepository.findById(alunoId)
@@ -334,13 +390,12 @@ public class ProgressoService {
     }
 
 
-
     // Método para atualizar progresso
     public void atualizarProgresso(StatusTopico novoStatus) {
 
         ProgressoTopico progressoTopico = new ProgressoTopico();
         progressoTopico.setStatus(novoStatus);
-       progressoTopico.setUltimaAtualizacao(LocalDateTime.now());
+        progressoTopico.setUltimaAtualizacao(LocalDateTime.now());
 
         // Calcula progresso baseado no status
         switch (novoStatus) {
@@ -360,7 +415,6 @@ public class ProgressoService {
                     calcularProgresso();
         }
     }
-
 
 
     /**

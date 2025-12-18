@@ -1,6 +1,7 @@
 package com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.progresso;
 
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aluno;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.AlunoInstrumento;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Instrumento;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusProgresso;
 import jakarta.persistence.*;
@@ -61,6 +62,10 @@ public class ProgressoAluno {
     @OneToMany(mappedBy = "progressoAluno", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<ProgressoDisciplina> disciplinas = new ArrayList<>();
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "aluno_instrumento_id", nullable = false, unique = true)
+    private AlunoInstrumento alunoInstrumento;
 
 
     // Método para atualizar progresso

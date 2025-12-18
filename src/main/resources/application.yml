@@ -2,7 +2,7 @@ spring:
   application:
     name: instituto-app
   datasource:
-    url: jdbc:postgresql://escoladba:5432/alangodoy # ← Para desenvolvimento local
+    url: jdbc:postgresql://localhost:5433/alangodoy # ← Para desenvolvimento local
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
@@ -16,9 +16,10 @@ spring:
 
 logging:
   level:
-    org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
-    com.alangodoy: DEBUG
+    org.hibernate.SQL: DEBUG          # SQL limpo
+    org.hibernate.orm.jdbc.bind: TRACE # Parâmetros (Hibernate 6+)
+    org.hibernate.type: TRACE         # Suporte adicional para tipos
+    org.hibernate: WARN
 
 server:
   port: ${PORT:8080}

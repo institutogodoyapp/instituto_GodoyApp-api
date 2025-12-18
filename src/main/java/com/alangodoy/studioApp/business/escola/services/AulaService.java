@@ -57,7 +57,7 @@ public class AulaService {
 
     public AulaResponseDTO buscarAulaPorId(Long id) {
         Aula aula = aulaRepository.findById(id).orElseThrow(EntityNotFoundException::new);
-        return aulaConverter.toDTO(aula);
+        return aulaConverter.toMatriculaDTO(aula);
     }
 
     public List<AulaResponseDTO> buscarProximasAulas(Long alunoId, int semanas) {
@@ -185,6 +185,7 @@ public class AulaService {
         aulaReposicao.setAluno(aulaOriginal.getAluno()); // ESSENCIAL
         aulaReposicao.setProfessor(aulaOriginal.getProfessor()); // ESSENCIAL
         aulaReposicao.setDataHora(reposicaoDTO.getNovaDataHora());
+        aulaReposicao.setAlunoInstrumento(aulaOriginal.getAlunoInstrumento());
         aulaReposicao.setDuracao(60);
         aulaReposicao.setStatus(StatusAula.AGENDADA);
         aulaReposicao.setTipoAula(TipoAula.AULA_REPOSICAO);
@@ -202,6 +203,7 @@ public class AulaService {
         reposicao.setStatus(StatusReposicao.AGENDADA);
         reposicao.setTipoAula(TipoAula.AULA_REPOSICAO);
         reposicao.setDataSolicitacao(LocalDateTime.now());
+
 
         // 6. Persiste a reposição
         reposicao = reposicaoRepository.save(reposicao);
@@ -301,7 +303,9 @@ public class AulaService {
 
 
     public List<ReposicaoResponseDTO> buscarPorProfessorId(Long professorId) {
-        return reposicaoConverter.toDTOList(reposicaoRepository.findByAulaOriginalProfessorId(professorId));
+        List<Reposicao> reposicao = reposicaoRepository.findByAulaOriginalProfessorId(professorId);
+
+        return reposicaoConverter.toDTOList(reposicao);
     }
 
 

@@ -122,6 +122,12 @@ public class ProfessorService {
                 new ResourceNotFoundException("Professor nao encontrado. tente novamente!")));
     }
 
+
+    public ProfessorResponseDTO getByAlunoId (Long id) {
+        return professorConverter.toDTO(professorRepository.findByAlunoId(id).orElseThrow(() ->
+                new ResourceNotFoundException("Professor nao encontrado. tente novamente!")));
+    }
+
     @Transactional
     public ProfessorResponseDTO atualizarParcialmente(Long id, Map<String, Object> updates) {
         Professor professor = professorRepository.findById(id)

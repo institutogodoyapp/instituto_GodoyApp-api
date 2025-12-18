@@ -34,10 +34,10 @@ public class MensalidadeConverter {
         MensalidadeResponseDTO dto = new MensalidadeResponseDTO();
 dto.setId(entity.getId());
         dto.setValor(entity.getValor());
-        dto.setInstrumentoNome(entity.getAluno().getInstrumento().getNome());
         dto.setAlunoId(entity.getAluno().getId());
         dto.setAlunoNome(entity.getAluno().getNome());
         dto.setDataVencimento(entity.getDataVencimento());
+        entity.setDataUltimaAtualizacao(entity.getDataUltimaAtualizacao());
         dto.setDataPagamento(entity.getDataPagamento());
         dto.setStatus(entity.getStatus());
         return dto;

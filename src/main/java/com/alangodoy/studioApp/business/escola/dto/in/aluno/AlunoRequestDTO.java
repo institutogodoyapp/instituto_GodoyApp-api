@@ -3,18 +3,18 @@ package com.alangodoy.studioApp.business.escola.dto.in.aluno;
 
 import com.alangodoy.studioApp.business.escola.dto.in.instrumento.InstrumentoRequestDTO;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
 
-
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 
@@ -41,10 +41,10 @@ public class AlunoRequestDTO {
     private String email;
 
     private String telefone;
+    private String telefoneResponsavel;
 
-    @NotNull
-    private Long instrumentoId;
-    private Long professorId;
+    private BigDecimal valorMensalidade;
+    private Integer vencimentoMensalidade;
 
     private Long mensalidadeId;
     @Builder.Default
@@ -52,14 +52,16 @@ public class AlunoRequestDTO {
 
     @Builder.Default
     private Set<MensalidadeRequestDTO> mensalidades = new HashSet<>();
-    private InstrumentoRequestDTO instrumento;
 
-    private DayOfWeek diaSemanaAula;
     private StatusSoft statusEntity;
 
-    private LocalTime horarioAula;
-
     private ProfessorRequestDTO professor;
+    private boolean ativo;
+
+    @Builder.Default
+    // garante pelo menos 1 instrumento
+    @Valid
+    private List<AlunoInstrumentoMatriculaRequestDTO> instrumentos = new ArrayList<>();
 
 
     @Builder.Default

@@ -62,4 +62,6 @@ public interface AlunoRepository extends JpaRepository <Aluno, Long> {
 
     // Contagem de alunos ativos
     long countByAtivoTrue();
+
+
 }

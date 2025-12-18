@@ -7,28 +7,31 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+
 @Repository
 public interface ProgressoAlunoRepository extends JpaRepository<ProgressoAluno, Long> {
 
-        @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas d WHERE pa.aluno.id = :alunoId And d.ativo = true")
-        List<ProgressoAluno> findByAlunoIdWithDetails(Long alunoId);
+    @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas d WHERE pa.aluno.id = :alunoId And d.ativo = true")
+    List<ProgressoAluno> findByAlunoIdWithDetails(Long alunoId);
 
-        @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas WHERE pa.id = :id")
-        Optional<ProgressoAluno> findByIdWithDetails(Long id);
+    @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas WHERE pa.id = :id")
+    Optional<ProgressoAluno> findByIdWithDetails(Long id);
 
-        @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas pd LEFT JOIN FETCH pd.topicos WHERE pa.id = :id")
-        Optional<ProgressoAluno> findByIdWithFullDetails(Long id);
+    @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas pd LEFT JOIN FETCH pd.topicos WHERE pa.id = :id")
+    Optional<ProgressoAluno> findByIdWithFullDetails(Long id);
 
 
-     Optional<ProgressoAluno> findByAlunoId(Long alunoId);
-   
-List<ProgressoAluno> findByInstrumentoId(Long instrumentoId);
-        boolean existsByAlunoIdAndInstrumentoId(Long alunoId, Long instrumentoId);
+    Optional<ProgressoAluno> findByAlunoId(Long alunoId);
 
-        @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas WHERE pa.id = :progressoAlunoId")
-        Optional<ProgressoAluno> findByIdWithDisciplinas(Long progressoAlunoId);
+    List<ProgressoAluno> findByInstrumentoId(Long instrumentoId);
 
-        void deleteByAlunoId(Long id);
+    boolean existsByAlunoIdAndInstrumentoId(Long alunoId, Long instrumentoId);
 
-    }
+    @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas WHERE pa.id = :progressoAlunoId")
+    Optional<ProgressoAluno> findByIdWithDisciplinas(Long progressoAlunoId);
+
+    void deleteByAlunoId(Long id);
+
+    boolean existsProgressoAlunoByAlunoInstrumentoId(Long id);
+}
 

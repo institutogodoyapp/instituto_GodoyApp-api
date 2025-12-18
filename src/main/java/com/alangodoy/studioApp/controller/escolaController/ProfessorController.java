@@ -43,6 +43,11 @@ public class ProfessorController {
  public ResponseEntity<ProfessorResponseDTO> buscarProfessorPorId(@PathVariable Long id) {
         return ResponseEntity.ok(professorService.getById(id));
  }
+    @GetMapping("/{id}/alunoId")
+    public ResponseEntity<ProfessorResponseDTO> buscarProfessorPorAlunoId(@PathVariable Long id) {
+        return ResponseEntity.ok(professorService.getByAlunoId(id));
+    }
+
 
     @PatchMapping("/{id}/parcial")
     public ResponseEntity<ProfessorResponseDTO> atualizarProfessorParcialmente(

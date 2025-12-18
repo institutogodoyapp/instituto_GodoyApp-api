@@ -39,10 +39,6 @@ public class Professor {
     @Builder.Default
     private StatusSoft statusEntity = StatusSoft.CRIADO;
 
-    @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @Builder.Default
-    @JsonIgnore
-    private Set<Aluno> alunos = new HashSet<>();
 
     @ManyToMany
     @Builder.Default

@@ -29,10 +29,8 @@ public class ServicoMusical {
 
     @Column(precision = 10, scale = 2)
     @DecimalMin(value = "0.0", inclusive = false)
-    private BigDecimal precoHora;
+    private BigDecimal preco;
 
-    @Min(1)
-    private Integer horasEstimadas;
 
     @Builder.Default
     private Boolean ativo = true;

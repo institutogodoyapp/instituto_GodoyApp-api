@@ -47,6 +47,9 @@ public class Aluno {
 
     private String telefone;
 
+    @Column(name = "telefone_responsavel", length = 15)
+    private String telefoneResponsavel;
+
     private StatusSoft statusEntity;
 
     @Column(name = "data_cadastro", nullable = false, updatable = false)
@@ -54,18 +57,10 @@ public class Aluno {
     private LocalDate dataCadastro = LocalDate.now();
 
 
-    @ManyToOne
-    @JsonIgnore
-    @JoinColumn(name = "professor_id")
-    private Professor professor;
-
     @Column(nullable = false)
     @Builder.Default
     private boolean ativo = true;
 
-    @ManyToOne
-    @JoinColumn(name = "instrumento_id", nullable = false)
-    private Instrumento instrumento;
 
     @ManyToOne
     @JoinColumn(name = "conteudo_atual_id")
@@ -91,6 +86,10 @@ public class Aluno {
     @OneToMany(mappedBy = "aluno", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private Set<Mensalidade> mensalidades = new HashSet<>();
+
+    @OneToMany(mappedBy = "aluno", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<AlunoInstrumento> instrumentosAluno = new ArrayList<>();
 
     @PrePersist
     public void prePersist() {

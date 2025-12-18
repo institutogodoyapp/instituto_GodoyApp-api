@@ -1,6 +1,7 @@
 package com.alangodoy.studioApp.business.escola.dto.out.aluno;
 
 
+import com.alangodoy.studioApp.business.escola.dto.in.aluno.AlunoInstrumentoMatriculaRequestDTO;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusAula;
 import com.alangodoy.studioApp.infrastructure.enums.escola.TipoAula;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -31,7 +32,7 @@ public class AulaResponseDTO {
 
     private String alunoNomeAvulso;
 
-
+private AlunoInstrumentoMatriculaRequestDTO matricula;
     private TipoAula tipoAula;
 
     private String professorNome;

@@ -86,6 +86,10 @@ public class Aula {
     @OneToOne(mappedBy = "aulaOriginal", cascade = CascadeType.ALL)
     private Reposicao reposicao;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "aluno_instrumento_id")
+    private AlunoInstrumento alunoInstrumento;
+
     // Métodos auxiliares
     public boolean podeSerRemarcada() {
         return status == StatusAula.AGENDADA || status == StatusAula.CONFIRMADA;

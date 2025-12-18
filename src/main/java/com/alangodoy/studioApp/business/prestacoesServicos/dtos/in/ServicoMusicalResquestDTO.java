@@ -12,8 +12,8 @@ public class ServicoMusicalResquestDTO {
     private Long id;
     private String nome;
     private String descricao;
-    private BigDecimal precoHora;
-    private Integer horasEstimadas;
+    private BigDecimal preco;
+
     private Long categoriaId;
     private String observacao;
     private Boolean ativo;

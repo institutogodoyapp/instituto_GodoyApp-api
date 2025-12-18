@@ -8,6 +8,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -24,6 +25,9 @@ public class MensalidadeResponseDTO {
     private BigDecimal valor;
     @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate dataVencimento;
+    private Boolean ativo;
+    private StatusMensalidade statusMensalidade;
+    private LocalDateTime dataUltimaAtualizacao;
     @JsonFormat(pattern = "dd/MM/yyyy")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private LocalDate dataPagamento;

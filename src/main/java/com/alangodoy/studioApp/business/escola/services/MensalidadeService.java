@@ -10,7 +10,6 @@ import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundExceptio
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.financeiro.ConfigMensalidade;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.financeiro.Mensalidade;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.financeiro.StatusMensalidadeHistorico;
-import com.alangodoy.studioApp.infrastructure.infraEscola.repository.AlunoRepository;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.ConfigMensalidadeRepository;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.MensalidadeRepository;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.StatusMensalidadeHistoricoRepository;
@@ -25,7 +24,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -39,18 +37,7 @@ public class MensalidadeService {
     private final ConfigMensalidadeRepository configuracaoRepository;
 
 
-    @Transactional
-    public void atualizarValorGlobal(BigDecimal novoValor) {
-        LocalDate hoje = LocalDate.now();
 
-        List<Mensalidade> futurasNaoPagas = mensalidadeRepository
-                .findByDataVencimentoAfterAndDataPagamentoIsNull(hoje);
-
-        futurasNaoPagas.forEach(m -> {
-            m.setValor(novoValor);
-            m.setDataUltimaAtualizacao(hoje);
-        });
-    }
 
     public MensalidadeResponseDTO marcarComoPaga(Long idMensalidade, LocalDate dataPagamento) {
         Mensalidade mensalidade = mensalidadeRepository.findById(idMensalidade)
@@ -61,6 +48,7 @@ public class MensalidadeService {
 
             mensalidade.setStatus(StatusMensalidade.PAGA);
             mensalidade.setDataPagamento(dataPagamento);
+
 
             gerarProximaMensalidade(mensalidade);
 
@@ -116,7 +104,13 @@ public class MensalidadeService {
     }
 
     public List<MensalidadeResponseDTO> listarMensalidadesEmAberto(StatusMensalidade mensalidade) {
-        return mensalidadeConverter.toDTOList(mensalidadeRepository.findByStatus(mensalidade));
+
+       List<Mensalidade> mensal = mensalidadeRepository.findByStatusAndAtivoTrue(mensalidade);
+
+       List<Mensalidade> mensalidadeEmAberto = mensal.stream()
+               .filter(m -> m.getDataUltimaAtualizacao() != null)
+               .toList();
+        return mensalidadeConverter.toDTOList(mensalidadeEmAberto);
     }
 
 
@@ -133,18 +127,19 @@ public class MensalidadeService {
         return mensalidadeConverter.toHistoryDTO(historico);
     }
 
-    private Mensalidade gerarProximaMensalidade(Mensalidade mensalidadePaga) {
-        ConfigResponseDTO config = buscarConfiguracao();
+    private void gerarProximaMensalidade(Mensalidade mensalidadePaga) {
+
         Mensalidade novaMensalidade = new Mensalidade();
         novaMensalidade.setAluno(mensalidadePaga.getAluno());
-        novaMensalidade.setValor(getValorMensalidadePadrao()); // ou buscar valor padrão
+        novaMensalidade.setValor(mensalidadePaga.getValor()); // ou buscar valor padrão
         novaMensalidade.setDataVencimento(LocalDate.now()
                 .plusMonths(1)
-                .withDayOfMonth(config.getDiaVencimento()));
+                .withDayOfMonth(mensalidadePaga.getDataVencimento().getDayOfMonth()));
+        novaMensalidade.setDataUltimaAtualizacao(LocalDateTime.now());
         novaMensalidade.setStatus(StatusMensalidade.ABERTA);
         novaMensalidade.setAno(LocalDate.now().getYear());
 
-        return mensalidadeRepository.save(novaMensalidade);
+        mensalidadeRepository.save(novaMensalidade);
     }
 
 

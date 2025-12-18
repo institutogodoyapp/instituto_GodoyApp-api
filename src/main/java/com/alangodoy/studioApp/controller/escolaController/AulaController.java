@@ -51,19 +51,13 @@ public class AulaController {
 
     @GetMapping("/{id}/aulasProfessor")
     public ResponseEntity<List<AulaResponseDTO>> buscarAulasPorProfessor(@PathVariable Long id) {
-        try{
+
             List<AulaResponseDTO> aulas = aulaService.buscarAulasPorProfessor(id);
             if (aulas.isEmpty()) {
                 return ResponseEntity.ok(Collections.emptyList());
             }
 
             return ResponseEntity.ok(aulas);
-
-        } catch (Exception e) {
-            // Em caso de erro, retorna lista vazia com status de erro
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Collections.emptyList());
-        }
 
     }
 

@@ -20,8 +20,7 @@ public class ServicoMusicalConverter {
         dto.setId(servico.getId());
         dto.setNome(servico.getNome());
         dto.setDescricao(servico.getDescricao());
-        dto.setPrecoHora(servico.getPrecoHora());
-        dto.setHorasEstimadas(servico.getHorasEstimadas());
+        dto.setPreco(servico.getPreco());
         dto.setObservacao(servico.getObservacao() != null && !servico.getObservacao().isEmpty() ? servico.getObservacao() : "");
         dto.setAtivo(servico.getAtivo());
         dto.setCategoria(categoriaServicoConverter.toDTO(servico.getCategoria()));
@@ -33,8 +32,7 @@ public class ServicoMusicalConverter {
         ServicoMusical servico = new ServicoMusical();
         servico.setNome(dto.getNome());
         servico.setDescricao(dto.getDescricao());
-        servico.setPrecoHora(dto.getPrecoHora());
-        servico.setHorasEstimadas(dto.getHorasEstimadas());
+        servico.setPreco(dto.getPreco());
         servico.setObservacao(dto.getObservacao());
         servico.setAtivo(dto.getAtivo());
         return servico;

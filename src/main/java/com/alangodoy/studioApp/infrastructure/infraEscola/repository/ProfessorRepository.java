@@ -70,5 +70,7 @@ public interface ProfessorRepository extends JpaRepository<Professor, Long> {
         Optional<Professor> findByCpf(String cpf);
         long countByAtivoTrue();
 
-      
-    }
+        @Query("SELECT DISTINCT p FROM Professor p LEFT JOIN p.aulas i " +
+                "WHERE (i.alunoInstrumento.aluno.id = :id OR p.aulas IS EMPTY) AND p.ativo = true")
+    Optional<Professor> findByAlunoId(Long id);
+}

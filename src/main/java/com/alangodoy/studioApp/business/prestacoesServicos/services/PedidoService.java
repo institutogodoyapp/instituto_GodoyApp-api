@@ -68,7 +68,7 @@ public class PedidoService {
                 item.setServico(servicoRepository.findById(itemDto.getServicoId())
                         .orElseThrow(() -> new ResourceNotFoundException("Serviço não encontrado")));
 
-                BigDecimal precoUnitario = item.getServico().getPrecoHora();
+                BigDecimal precoUnitario = item.getServico().getPreco();
 
                 item.setPrecoUnitario(precoUnitario);
 
@@ -171,7 +171,7 @@ public Integer getPedidosRealizados(Long clienteId) {
         updates.remove("dataPedido");
         updates.remove("clienteId");
         updates.remove("valorTotal");
-String previsaoEntregaKey = "previsaoEntrega";
+        String previsaoEntregaKey = "previsaoEntrega";
         // Converter campos específicos manualmente
         if (updates.containsKey(previsaoEntregaKey)) {
             Object previsao = updates.get(previsaoEntregaKey);

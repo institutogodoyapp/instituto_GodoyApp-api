@@ -13,8 +13,7 @@ public class ServicoMusicalResponseDTO {
     private Long id;
     private String nome;
     private String descricao;
-    private BigDecimal precoHora;
-    private Integer horasEstimadas;
+    private BigDecimal preco;
     private Long categoriaId;
     private String categoriaNome;
     private String observacao;

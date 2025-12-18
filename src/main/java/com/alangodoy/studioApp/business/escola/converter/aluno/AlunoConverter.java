@@ -2,17 +2,21 @@
 package com.alangodoy.studioApp.business.escola.converter.aluno;
 
 
-
 import com.alangodoy.studioApp.business.escola.converter.instrumento.InstrumentoConverter;
 import com.alangodoy.studioApp.business.escola.dto.in.aluno.AlunoRequestDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.aluno.AlunoResponseDTO;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aluno;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aula;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.financeiro.Mensalidade;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -24,6 +28,7 @@ public class AlunoConverter {
     private final MensalidadeConverter mensalidadeConverter;
     private final InstrumentoConverter instrumentoConverter;
     private final ProfessorConverter professorConverter;
+    private final AlunoInstrumentoConverter alunoInstrumentoConverter;
 
     public Aluno toEntity(AlunoRequestDTO dto) {
         if (dto == null) return null;
@@ -32,6 +37,8 @@ public class AlunoConverter {
                 .nome(dto.getNome())
                 .cpf(dto.getCpf())
                 .email(dto.getEmail())
+                .ativo(dto.isAtivo())
+                .telefoneResponsavel(dto.getTelefoneResponsavel())
                 .telefone(dto.getTelefone())
                 .dataCadastro(dto.getDataCadastro())
                 .statusEntity(dto.getStatusEntity() == null ? StatusSoft.CRIADO : dto.getStatusEntity())
@@ -40,6 +47,9 @@ public class AlunoConverter {
 
     public AlunoResponseDTO toDTO(Aluno entity) {
         if (entity == null) return null;
+        Optional<Mensalidade> mensalidade = entity.getMensalidades().stream()
+                .filter(m -> m.getDataUltimaAtualizacao() != null)
+                .max(Comparator.comparing(Mensalidade::getDataUltimaAtualizacao));
 
         AlunoResponseDTO dto = new AlunoResponseDTO();
         dto.setId(entity.getId());
@@ -47,76 +57,37 @@ public class AlunoConverter {
         dto.setCpf(entity.getCpf());
         dto.setEmail(entity.getEmail());
         dto.setTelefone(entity.getTelefone());
+        dto.setTelefoneResponsavel(entity.getTelefoneResponsavel());
         dto.setAtivo(entity.isAtivo());
         dto.setDataCadastro(entity.getDataCadastro());
-        dto.setStatusEntity(entity.getStatusEntity() == null ?  StatusSoft.CRIADO : entity.getStatusEntity());
+        dto.setStatusEntity(entity.getStatusEntity() == null ? StatusSoft.CRIADO : entity.getStatusEntity());
+        if(mensalidade.isPresent()) {
+
+            LocalDate vencimento = mensalidade.get().getDataVencimento();
+            Integer diaVencimento = vencimento != null ? vencimento.getDayOfMonth() : null;
+
+            dto.setValorMensalidade(mensalidade.get().getValor());
+            dto.setVencimentoMensalidade(diaVencimento);
+
+            dto.setMensalidades(mensalidade.stream()
+                    .map(mensalidadeConverter::toDTO)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet()));
+        }
+
 
 
         // Conversões aninhadas usando os outros converters
-        if (entity.getInstrumento() != null) {
-            dto.setInstrumento(instrumentoConverter.toInstrumentoDTO(entity.getInstrumento()));
-            dto.setInstrumentoNome(entity.getInstrumento().getNome());
+        if (entity.getInstrumentosAluno() != null) {
+            dto.setInstrumentos(alunoInstrumentoConverter.toDTOList(entity.getInstrumentosAluno()));
         }
 
 
 
-        if (entity.getProfessor() != null) {
-            dto.setProfessor(professorConverter.toDTO(entity.getProfessor()));
-        }
 
-        dto.setMensalidades(entity.getMensalidades().stream()
-                .map(mensalidadeConverter::toDTO)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet()));
-
-        if (entity.getAulas() != null && !entity.getAulas().isEmpty()) {
-            dto.setAulas(entity.getAulas().stream()
-                    .map(aulaConverter::toDTO)
-                    .collect(Collectors.toSet()));
-
-            Aula primeiraAula = entity.getAulas().stream().findFirst().orElse(null);
-            if (primeiraAula != null) {
-                dto.setDiaSemanaAula(primeiraAula.getDiaSemanaAula());
-                dto.setHorarioAula(primeiraAula.getHorarioAula());
-            }
-        }
 
         return dto;
     }
 
-    public void updateAlunoDTO(AlunoResponseDTO dto, Aluno entity) {
-
-        dto.setNome(entity.getNome());
-        dto.setCpf(entity.getCpf());
-        dto.setEmail(entity.getEmail());
-        dto.setTelefone(entity.getTelefone());
-
-
-        // Conversões aninhadas usando os outros converters
-        if (entity.getInstrumento() != null) {
-            dto.setInstrumento(instrumentoConverter.toInstrumentoDTO(entity.getInstrumento()));
-        }
-
-        if (entity.getMensalidades() != null) {
-            dto.setMensalidades(entity.getMensalidades().stream()
-                    .map(mensalidadeConverter::toDTO)
-                    .collect(Collectors.toSet()));
-        }
-
-        if (entity.getProfessor() != null) {
-            dto.setProfessor(professorConverter.toDTO(entity.getProfessor()));
-        }
-
-        if (entity.getAulas() != null && !entity.getAulas().isEmpty()) {
-            dto.setAulas(entity.getAulas().stream()
-                    .map(aulaConverter::toDTO)
-                    .collect(Collectors.toSet()));
-
-            Aula aula = new Aula();
-            dto.setDiaSemanaAula(aula.getDiaSemanaAula());
-            dto.setHorarioAula(aula.getHorarioAula());
-        }
-
-    }
 
 }

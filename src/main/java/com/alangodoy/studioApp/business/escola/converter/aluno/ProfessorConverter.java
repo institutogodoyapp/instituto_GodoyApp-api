@@ -73,9 +73,6 @@ public class ProfessorConverter {
         dto.setInstrumentosIds(entity.getInstrumentos().stream()
                 .map(Instrumento::getId)
                 .collect(Collectors.toSet()));
-        dto.setAlunos(entity.getAlunos().stream()
-                .map(this::toAlunoDTO)
-                .collect(Collectors.toSet()));
 
 
         return dto;

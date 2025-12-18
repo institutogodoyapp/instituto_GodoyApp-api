@@ -41,6 +41,7 @@ public class InstrumentoConverter {
             dto.setId(entity.getId());
             dto.setNome(entity.getNome());
             dto.setTipo(entity.getTipo());
+
             dto.setAtivo(entity.isAtivo());
             dto.setConteudoProgramatico(conteudoProgramaticoConverter.toCPDTOList(entity.getConteudoProgramatico()));
             dto.setQuantidadeDeAluno(entity.getQuantidadeDeAluno());

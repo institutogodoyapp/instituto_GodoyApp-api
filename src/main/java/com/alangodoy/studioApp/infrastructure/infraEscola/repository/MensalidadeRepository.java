@@ -3,13 +3,16 @@ package com.alangodoy.studioApp.infrastructure.infraEscola.repository;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aluno;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.financeiro.Mensalidade;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusMensalidade;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -26,7 +29,8 @@ public interface MensalidadeRepository extends JpaRepository<Mensalidade, Long> 
     // Método para buscar mensalidades por intervalo de data de vencimento
     List<Mensalidade> findByDataVencimentoBetween(LocalDate inicio, LocalDate fim);
 
- List<Mensalidade> findByStatus(StatusMensalidade mensalidade);
+ List<Mensalidade> findByStatusAndAtivoTrue(StatusMensalidade mensalidade);
+ 
     List<Mensalidade> findByStatusAndDataVencimentoBefore(
             StatusMensalidade status,
             LocalDate data);
@@ -49,6 +53,15 @@ public interface MensalidadeRepository extends JpaRepository<Mensalidade, Long> 
                                      @Param("inicio") LocalDate inicio,
                                      @Param("fim") LocalDate fim);
 
+    @Modifying
+    @Transactional
+    @Query("""
+           DELETE FROM Mensalidade a
+           WHERE a.dataUltimaAtualizacao < :dataHora
+           """)
+    void deleteMensalidadeAnteriores(
+            @Param("dataHora") LocalDateTime dataHora
+    );
 
 
     // Conta mensalidades PAGAS no período
