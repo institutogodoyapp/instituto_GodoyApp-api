@@ -32,7 +32,7 @@ public class MensalidadeConverter {
         if (entity == null) return null;
 
         MensalidadeResponseDTO dto = new MensalidadeResponseDTO();
-dto.setId(entity.getId());
+        dto.setId(entity.getId());
         dto.setValor(entity.getValor());
         dto.setAlunoId(entity.getAluno().getId());
         dto.setAlunoNome(entity.getAluno().getNome());

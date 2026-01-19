@@ -41,7 +41,6 @@ public class UsuarioService {
         String senhaCodificada = passwordEncoder.encode(usuarioDTO.getSenha());
 
         Usuario usuario = usuarioConverter.paraUsuario(usuarioDTO);
-
         // Setar os valores na ENTIDADE, não no DTO
         usuario.setRole(role);
         usuario.setSenha(senhaCodificada);
@@ -118,7 +117,6 @@ public class UsuarioService {
 
         return usuarioConverter.paraEnderecoDTO(enderecoRepository.save(endereco));
     }
-
 
 
     public List<UsuarioResponseDTO> listarTodos() {

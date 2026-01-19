@@ -16,17 +16,4 @@ public interface TopicoRepository extends JpaRepository<Topico, Long> {
     @Query("SELECT t FROM Topico t WHERE t.disciplina.id = :disciplinaId")
     List<Topico> findByDisciplinaId(Long disciplinaId);
 
-
-    @Modifying
-    @Query(value = "DELETE FROM topicos WHERE disciplina_id = :disciplinaId", nativeQuery = true)
-    void deleteByDisciplinaIdInTransaction(@Param("disciplinaId") Long disciplinaId);
-
-    @Modifying
-    @Query("DELETE FROM Topico t WHERE t.disciplina.id = :disciplinaId")
-    void deleteByDisciplinaId(@Param("disciplinaId") Long disciplinaId);
-
-    // Busca um tópico por ID e disciplina (validação)
-    // Query nativa para validar se um tópico pertence a uma disciplina
-    @Query(value = "SELECT * FROM topico WHERE id = :topicoId AND disciplina_id = :disciplinaId", nativeQuery = true)
-    Optional<Topico> findByIdAndDisciplinaId(Long topicoId, Long disciplinaId);
 }

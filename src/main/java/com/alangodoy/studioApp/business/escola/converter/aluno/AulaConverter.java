@@ -46,27 +46,29 @@ public class AulaConverter {
     public AulaResponseDTO toMatriculaDTO(Aula entity) {
         if (entity == null) return null;
 
-        AulaResponseDTO dto = new AulaResponseDTO();
-        dto.setId(entity.getId());
-        dto.setDiaSemanaAula(entity.getDiaSemanaAula());
-        dto.setTipoAula(entity.getTipoAula());
-        dto.setAlunoNome(entity.getAluno().getNome());
-        dto.setProfessorNome(entity.getProfessor().getNome());
-        dto.setHorarioAula(entity.getHorarioAula());
-        dto.setMatricula(toMatriculaDTO(entity.getAlunoInstrumento()));
-        dto.setDataHora(entity.getDataHora());
-        dto.setDuracao(entity.getDuracao());
-        dto.setObservacoes(entity.getObservacoes());
-        dto.setStatus(entity.getStatus());
-        dto.setAlunoId(entity.getAluno().getId());
-        dto.setProfessorId(entity.getProfessor().getId());
+        AulaResponseDTO.AulaResponseDTOBuilder builder =
+                AulaResponseDTO.builder()
+                        .id(entity.getId())
+                        .diaSemanaAula(entity.getDiaSemanaAula())
+                        .tipoAula(entity.getTipoAula())
+                        .alunoNome(entity.getAluno().getNome())
+                        .professorNome(entity.getProfessor().getNome())
+                        .horarioAula(entity.getHorarioAula())
+                        .matricula(toMatriculaDTO(entity.getAlunoInstrumento()))
+                        .dataHora(entity.getDataHora())
+                        .duracao(entity.getDuracao())
+                        .observacoes(entity.getObservacoes())
+                        .status(entity.getStatus())
+                        .alunoId(entity.getAluno().getId())
+                        .professorId(entity.getProfessor().getId());
+
         if (entity.getReposicao() != null) {
-            dto.setReposicaoId(entity.getReposicao().getId());
+            builder.reposicaoId(entity.getReposicao().getId());
         }
 
-        dto.setAlunoNomeAvulso(entity.getAlunoNomeAvulso());
+        builder.alunoNomeAvulso(entity.getAlunoNomeAvulso());
 
-        return dto;
+        return builder.build();
     }
 
     public List<AulaResponseDTO> toDTOList(List<Aula> aulas) {
@@ -82,17 +84,19 @@ public class AulaConverter {
     }
 
     public ReposicaoResponseDTO toReposicaoDTO(Reposicao reposicao) {
-        ReposicaoResponseDTO dto = new ReposicaoResponseDTO();
-        dto.setNovaDataHora(reposicao.getAulaReposicao().getDataHora());
-        dto.setMotivo(reposicao.getMotivo());
-        dto.setStatus(reposicao.getStatus());
-        dto.setTipoAula(reposicao.getTipoAula());
-        dto.setAlunoNome(reposicao.getAulaOriginal().getAluno().getNome());
-        dto.setDataHoraAulaOriginal(reposicao.getAulaOriginal().getDataHora());
-        dto.setDataSolicitacao(reposicao.getDataSolicitacao());
-        dto.setId(reposicao.getId());
+        return ReposicaoResponseDTO.builder()
+                .id(reposicao.getId())
+                .novaDataHora(reposicao.getAulaReposicao().getDataHora())
+                .motivo(reposicao.getMotivo())
+                .status(reposicao.getStatus())
+                .tipoAula(reposicao.getTipoAula())
+                .alunoNome(reposicao.getAulaOriginal().getAluno().getNome())
+                .dataHoraAulaOriginal(reposicao.getAulaOriginal().getDataHora())
+                .dataSolicitacao(reposicao.getDataSolicitacao())
+                .build();
+
         // Adicione outros campos conforme necessário
-        return dto;
+
     }
 
     private AlunoInstrumentoMatriculaRequestDTO toMatriculaDTO(AlunoInstrumento entity) {
@@ -111,17 +115,15 @@ public class AulaConverter {
 
     private InstrumentoResponseDTO toInstrumentoDTO(Instrumento entity) {
         if (entity == null) return null;
-        InstrumentoResponseDTO dto = new InstrumentoResponseDTO();
-        dto.setId(entity.getId());
-        dto.setNome(entity.getNome());
-        dto.setTipo(entity.getTipo());
-
-        dto.setAtivo(entity.isAtivo());
-        dto.setConteudoProgramatico(toCPDTOList(entity.getConteudoProgramatico()));
-        dto.setQuantidadeDeAluno(entity.getQuantidadeDeAluno());
-        dto.setStatusEntity(entity.getStatusEntity() == null ? StatusSoft.CRIADO : entity.getStatusEntity());
-
-        return dto;
+        return InstrumentoResponseDTO.builder()
+                .id(entity.getId())
+                .nome(entity.getNome())
+                .tipo(entity.getTipo())
+                .ativo(entity.isAtivo())
+                .conteudoProgramatico(toCPDTOList(entity.getConteudoProgramatico()))
+                .quantidadeDeAluno(entity.getQuantidadeDeAluno())
+                .statusEntity(entity.getStatusEntity() == null ? StatusSoft.CRIADO : entity.getStatusEntity())
+                .build();
     }
 
     private ProfessorResponseDTO toMatriculaDTO(Professor entity) {

@@ -12,8 +12,7 @@ import java.util.Optional;
 
 @Repository
 public interface CategoriaServicoRepository extends JpaRepository<CategoriaServico, Long> {
-    Optional<CategoriaServico> findByNome(String nome);
-    List<CategoriaServico> findByAtivoTrue();
+
     boolean existsByNome(String nome);
 
     @Query("SELECT COUNT(s) FROM ServicoMusical s WHERE s.categoria.id = :categoriaId")

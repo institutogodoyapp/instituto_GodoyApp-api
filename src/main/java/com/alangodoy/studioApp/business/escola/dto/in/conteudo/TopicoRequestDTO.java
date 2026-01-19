@@ -5,6 +5,8 @@ import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
 import jakarta.validation.constraints.Min;
 import lombok.*;
 
+import java.util.List;
+
 
 @Getter
 @Setter
@@ -24,6 +26,8 @@ public class TopicoRequestDTO {
     @Min(value = 1, message = "Ordem deve ser no mínimo 1")
     @Builder.Default
     private int ordem = 1;
+
+    private List<DocumentoRequestDTO> docs;
 
 
     // Getters e Setters

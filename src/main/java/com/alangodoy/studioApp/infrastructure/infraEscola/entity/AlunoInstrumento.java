@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -23,6 +25,7 @@ public class AlunoInstrumento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long numeroMatricula;
     // Aluno dono da matrícula
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "aluno_id", nullable = false)
@@ -54,6 +57,9 @@ public class AlunoInstrumento {
     @Column(nullable = false)
     @Builder.Default
     private StatusSoft statusEntity = StatusSoft.CRIADO;
+
+
+    private LocalDate dataMatricula;
 
     @OneToMany(mappedBy = "alunoInstrumento", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

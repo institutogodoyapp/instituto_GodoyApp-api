@@ -1,15 +1,19 @@
 package com.alangodoy.studioApp.controller.escolaController;
 
+import com.alangodoy.studioApp.business.escola.dto.out.aluno.AtualizarObservacoesDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.aluno.AulaResponseDTO;
 import com.alangodoy.studioApp.business.escola.services.AulaService;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Aula;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.DayOfWeek;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+
 
 @RestController
 @RequestMapping("/admin/escola-musica/aula")
@@ -29,7 +33,7 @@ public class AulaController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity <AulaResponseDTO> buscarAulasPorId(@PathVariable Long id) {
+    public ResponseEntity<AulaResponseDTO> buscarAulasPorId(@PathVariable Long id) {
         AulaResponseDTO aula = aulaService.buscarAulaPorId(id);
         return ResponseEntity.ok(aula);
     }
@@ -50,16 +54,21 @@ public class AulaController {
     }
 
     @GetMapping("/{id}/aulasProfessor")
-    public ResponseEntity<List<AulaResponseDTO>> buscarAulasPorProfessor(@PathVariable Long id) {
+    public ResponseEntity<List<AulaResponseDTO>> buscarAulasPorProfessor(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dataInicio,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dataFim
+    ) {
 
-            List<AulaResponseDTO> aulas = aulaService.buscarAulasPorProfessor(id);
-            if (aulas.isEmpty()) {
-                return ResponseEntity.ok(Collections.emptyList());
-            }
+        List<AulaResponseDTO> aulas = aulaService.buscarAulasPorProfessor(id, dataInicio, dataFim);
+        if (aulas.isEmpty()) {
+            return ResponseEntity.ok(Collections.emptyList());
+        }
 
-            return ResponseEntity.ok(aulas);
+        return ResponseEntity.ok(aulas);
 
     }
+
 
     @GetMapping("/semana")
     public ResponseEntity<List<AulaResponseDTO>> buscarAulasEstaSemana() {
@@ -74,6 +83,15 @@ public class AulaController {
     @GetMapping("/dia/{diaSemana}")
     public ResponseEntity<List<AulaResponseDTO>> buscarPorDiaSemana(@PathVariable DayOfWeek diaSemana) {
         return ResponseEntity.ok(aulaService.buscarAulasPorDiaSemana(diaSemana));
+    }
+
+    @PatchMapping("/{id}/observacoes")
+    public ResponseEntity<AulaResponseDTO> atualizarObservacoes(
+            @PathVariable Long id,
+            @RequestBody AtualizarObservacoesDTO dto) {
+
+        AulaResponseDTO aulaAtualizada = aulaService.atualizarObservacoes(id, dto.getObservacoes());
+        return ResponseEntity.ok(aulaAtualizada);
     }
 
 

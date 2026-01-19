@@ -17,12 +17,6 @@ public interface ProgressoAlunoRepository extends JpaRepository<ProgressoAluno, 
     @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas WHERE pa.id = :id")
     Optional<ProgressoAluno> findByIdWithDetails(Long id);
 
-    @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas pd LEFT JOIN FETCH pd.topicos WHERE pa.id = :id")
-    Optional<ProgressoAluno> findByIdWithFullDetails(Long id);
-
-
-    Optional<ProgressoAluno> findByAlunoId(Long alunoId);
-
     List<ProgressoAluno> findByInstrumentoId(Long instrumentoId);
 
     boolean existsByAlunoIdAndInstrumentoId(Long alunoId, Long instrumentoId);
@@ -30,8 +24,5 @@ public interface ProgressoAlunoRepository extends JpaRepository<ProgressoAluno, 
     @Query("SELECT pa FROM ProgressoAluno pa LEFT JOIN FETCH pa.disciplinas WHERE pa.id = :progressoAlunoId")
     Optional<ProgressoAluno> findByIdWithDisciplinas(Long progressoAlunoId);
 
-    void deleteByAlunoId(Long id);
-
-    boolean existsProgressoAlunoByAlunoInstrumentoId(Long id);
 }
 

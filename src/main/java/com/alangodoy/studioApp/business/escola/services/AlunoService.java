@@ -61,7 +61,7 @@ public class AlunoService {
 
         Aluno alunoSalvo = alunoRepository.save(aluno);
 
-        Mensalidade mensalidade = criarMensalidade(alunoSalvo, alunoDTO.getValorMensalidade(), alunoDTO.getVencimentoMensalidade(),  false);
+        Mensalidade mensalidade = criarMensalidade(alunoSalvo, alunoDTO.getValorMensalidade(), alunoDTO.getVencimentoMensalidade(), false);
         atualizarAlunoComMensalidade(alunoSalvo, mensalidade);
 
 
@@ -116,33 +116,43 @@ public class AlunoService {
 
         Instrumento instrumento = buscarEAtualizarInstrumento(dto.getInstrumentoId());
 
-       boolean existe = alunoInstrumentoRepository.existsByAlunoIdAndInstrumentoId(aluno.getId(), instrumento.getId());
+        boolean existe = alunoInstrumentoRepository.existsByAlunoIdAndInstrumentoId(aluno.getId(), instrumento.getId());
 
-       if(!existe){
-           Professor professor = professorService.encontrarProfessorParaInstrumento(instrumento.getId(), dto.getProfessorId());
+        if (!existe) {
 
-           validarDisponibilidadeProfessor(professor, dto.getDiaSemanaAula(), dto.getHorarioAula());
-           validarHorarioDisponivel(professor, dto.getDiaSemanaAula(), dto.getHorarioAula());
+            Professor professor = professorService.encontrarProfessorParaInstrumento(instrumento.getId(), dto.getProfessorId());
+
+            validarDisponibilidadeProfessor(professor, dto.getDiaSemanaAula(), dto.getHorarioAula());
+
+            validarHorarioDisponivel(professor, dto.getDiaSemanaAula(), dto.getHorarioAula());
+log.info("dataMatricula: " + dto.getDataMatricula());
+            LocalDate dataMatricula = dto.getDataMatricula() != null ? dto.getDataMatricula() : LocalDate.now();
+
+            AlunoInstrumento matricula = AlunoInstrumento.builder()
+                    .aluno(aluno)
+                    .instrumento(instrumento)
+                    .professor(professor)
+                    .dataMatricula(dataMatricula)
+                    .diaSemanaAula(dto.getDiaSemanaAula())
+                    .horarioAula(dto.getHorarioAula())
+                    .build();
 
 
-           AlunoInstrumento matricula = AlunoInstrumento.builder()
-                   .aluno(aluno)
-                   .instrumento(instrumento)
-                   .professor(professor)
-                   .diaSemanaAula(dto.getDiaSemanaAula())
-                   .horarioAula(dto.getHorarioAula())
-                   .build();
+            aluno.getInstrumentosAluno().add(matricula);
+            AlunoInstrumento matriculaSalva = alunoInstrumentoRepository.save(matricula);
 
+            Long number = alunoInstrumentoRepository.proximoNumeroPorData(matriculaSalva.getDataMatricula());
 
-           aluno.getInstrumentosAluno().add(matricula);
-           alunoInstrumentoRepository.save(matricula);
-           // Cria a aula inicial marcando como recorrente
-           criarRecorrenciaDeAulas(matricula);
+            matricula.setNumeroMatricula(number);
 
-           progressoService.iniciarProgressaoPorMatricula(matricula.getId());
-       } else {
-           throw new ConflitException("ja existe um matricula neste Instrumento");
-       }
+            alunoInstrumentoRepository.save(matricula);
+            // Cria a aula inicial marcando como recorrente
+            criarRecorrenciaDeAulas(matricula);
+
+            progressoService.iniciarProgressaoPorMatricula(matricula.getId());
+        } else {
+            throw new ConflitException("ja existe um matricula neste Instrumento");
+        }
 
 
     }
@@ -218,7 +228,7 @@ public class AlunoService {
                 alunoSalvo,
                 valorMensalidade,
                 vencimentoMensalidade,
-               true
+                true
 
         );
         atualizarAlunoComMensalidade(alunoSalvo, mensalidade);
@@ -349,7 +359,7 @@ public class AlunoService {
 
         LocalDateTime dataHora = LocalDateTime.now();
 
-        if(edit) {
+        if (edit) {
             List<Mensalidade> mensalidade = mensalidadeRepository.findAll();
             inativarMensalidades(dataHora, mensalidade);
         }
@@ -383,7 +393,7 @@ public class AlunoService {
 
     private void inativarMensalidades(LocalDateTime dataHora, List<Mensalidade> mensalidadesParaInativar) {
         mensalidadesParaInativar.stream()
-                .filter(m-> Objects.nonNull(m.getDataUltimaAtualizacao()))
+                .filter(m -> Objects.nonNull(m.getDataUltimaAtualizacao()))
                 .filter(m -> m.getDataUltimaAtualizacao().isBefore(dataHora))
                 .forEach(m -> m.setAtivo(false));
 
@@ -419,17 +429,19 @@ public class AlunoService {
             LocalDateTime dataHoraAula = LocalDateTime.of(data, horarioAula);
             // ideal: ter existsByAlunoInstrumentoAndDataHora
             if (!aulaRepository.existsByAlunoInstrumentoAndDataHoraAfter(matricula, dataHoraAula)) {
-                Aula aula = new Aula();
-                aula.setAluno(aluno);
-                aula.setProfessor(professor);
-                aula.setAlunoInstrumento(matricula);
-                aula.setDataHora(dataHoraAula);
-                aula.setDiaSemanaAula(diaSemana);
-                aula.setHorarioPadrao(horarioAula);
-                aula.setHorarioAula(horarioAula);
-                aula.setObservacoes("Aula inicial do plano de ensino");
-                aula.setRecorrente(true);
-                aula.setStatus(StatusAula.AGENDADA);
+                Aula aula = Aula.builder()
+                        .aluno(aluno)
+                        .professor(professor)
+                        .alunoInstrumento(matricula)
+                        .dataHora(dataHoraAula)
+                        .horarioAula(horarioAula)
+                        .diaSemanaAula(diaSemana)
+                        .horarioPadrao(horarioAula)
+                        .observacoes("Aula inicial do plano de ensino")
+                        .recorrente(true)
+                        .status(StatusAula.AGENDADA)
+                        .build();
+
 
                 aulaRepository.save(aula);
             }
@@ -448,30 +460,41 @@ public class AlunoService {
             Optional<Aula> ultimaAula = aulaRepository.findTopByAlunoOrderByDataHoraDesc(aluno);
 
             if (ultimaAula.isPresent()) {
-                Aula aula = ultimaAula.get();
-                LocalDate dataUltimaAula = aula.getDataHora().toLocalDate();
+                Aula aulaGet = ultimaAula.get();
+                LocalDate dataUltimaAula = aulaGet.getDataHora().toLocalDate();
                 LocalDate dataFinal = dataUltimaAula.plusMonths(3); // Gera mais 3 meses
+                LocalTime horarioAula = aulaGet.getHorarioAula();
+                DayOfWeek diaSemana = aulaGet.getDiaSemanaAula();
+
+                AlunoInstrumento matricula = aulaGet.getAlunoInstrumento();
+                Professor professor = matricula.getProfessor();
+
 
                 // Gera aulas semanais até a dataFinal
                 for (LocalDate data = dataUltimaAula.plusWeeks(1); !data.isAfter(dataFinal); data = data.plusWeeks(1)) {
-                    LocalDateTime novaDataHora = LocalDateTime.of(data, aula.getHorarioAula());
-                    if (aluno.isAtivo()) {
-                        if (!aulaRepository.existsByAlunoAndProfessorAndDataHora(aluno, aula.getProfessor(), novaDataHora)) {
-                            Aula novaAula = new Aula();
-                            novaAula.setAluno(aluno);
-                            novaAula.setProfessor(aula.getProfessor());
-                            novaAula.setDataHora(novaDataHora);
-                            novaAula.setDiaSemanaAula(aula.getDiaSemanaAula());
-                            novaAula.setHorarioPadrao(aula.getHorarioAula());
-                            novaAula.setRecorrente(true);
-                            novaAula.setStatus(StatusAula.AGENDADA);
+                    LocalDateTime novaDataHora = LocalDateTime.of(data, aulaGet.getHorarioAula());
 
-                            aulaRepository.save(novaAula);
-                        }
+                    if (!aulaRepository.existsByAlunoInstrumentoAndDataHoraAfter(matricula, novaDataHora)) {
+                        Aula aula = Aula.builder()
+                                .aluno(aluno)
+                                .professor(professor)
+                                .alunoInstrumento(matricula)
+                                .dataHora(novaDataHora)
+                                .horarioAula(horarioAula)
+                                .diaSemanaAula(diaSemana)
+                                .horarioPadrao(horarioAula)
+                                .observacoes("Aula inicial do plano de ensino")
+                                .recorrente(true)
+                                .status(StatusAula.AGENDADA)
+                                .build();
+
+
+                        aulaRepository.save(aula);
                     }
                 }
             }
         }
+
     }
 
 

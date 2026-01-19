@@ -2,7 +2,6 @@ package com.alangodoy.studioApp.business.escola.converter.instrumento;
 
 
 import com.alangodoy.studioApp.business.escola.converter.conteudo.ConteudoProgramaticoConverter;
-import com.alangodoy.studioApp.business.escola.converter.conteudo.DisciplinaConverter;
 import com.alangodoy.studioApp.business.escola.dto.in.instrumento.InstrumentoRequestDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.instrumento.InstrumentoResponseDTO;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
@@ -35,22 +34,28 @@ public class InstrumentoConverter {
     }
 
 
-        public InstrumentoResponseDTO toInstrumentoDTO(Instrumento entity){
-            if (entity == null) return null;
-            InstrumentoResponseDTO dto = new InstrumentoResponseDTO();
-            dto.setId(entity.getId());
-            dto.setNome(entity.getNome());
-            dto.setTipo(entity.getTipo());
+    public InstrumentoResponseDTO toInstrumentoDTO(Instrumento entity) {
+        if (entity == null) return null;
+        return InstrumentoResponseDTO.builder()
+                .id(entity.getId())
+                .nome(entity.getNome())
+                .tipo(entity.getTipo())
+                .ativo(entity.isAtivo())
+                .conteudoProgramatico(
+                        conteudoProgramaticoConverter.toCPDTOList(
+                                entity.getConteudoProgramatico()
+                        )
+                )
+                .quantidadeDeAluno(entity.getQuantidadeDeAluno())
+                .statusEntity(
+                        entity.getStatusEntity() == null
+                                ? StatusSoft.CRIADO
+                                : entity.getStatusEntity()
+                )
+                .build();
+    }
 
-            dto.setAtivo(entity.isAtivo());
-            dto.setConteudoProgramatico(conteudoProgramaticoConverter.toCPDTOList(entity.getConteudoProgramatico()));
-            dto.setQuantidadeDeAluno(entity.getQuantidadeDeAluno());
-            dto.setStatusEntity(entity.getStatusEntity() == null ? StatusSoft.CRIADO : entity.getStatusEntity());
-
-            return dto;
-        }
-
-    public InstrumentoRequestDTO toInstrumentoRequestDTO(Instrumento entity){
+    public InstrumentoRequestDTO toInstrumentoRequestDTO(Instrumento entity) {
         if (entity == null) return null;
         InstrumentoRequestDTO dto = new InstrumentoRequestDTO();
         dto.setId(entity.getId());
@@ -64,19 +69,14 @@ public class InstrumentoConverter {
     }
 
 
+    public List<InstrumentoResponseDTO> toDTOList(List<Instrumento> instrumentos) {
+        return instrumentos.stream()
+                .map(this::toInstrumentoDTO)
+                .toList();
+    }
 
 
-
-    public List<InstrumentoResponseDTO> toDTOList (List < Instrumento > instrumentos) {
-            return instrumentos.stream()
-                    .map(this::toInstrumentoDTO)
-                    .toList();
-        }
-
-
-
-
- }
+}
 
 
 

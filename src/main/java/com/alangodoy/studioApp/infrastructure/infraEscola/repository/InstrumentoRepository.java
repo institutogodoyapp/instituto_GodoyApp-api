@@ -22,11 +22,6 @@ public interface InstrumentoRepository extends JpaRepository<Instrumento, Long> 
 
    // Consultas incluindo inativos (para casos específicos)
    boolean existsByNome(String nome);
-   boolean existsByNomeIgnoreCase(String nome);
-
-   // Consulta para alunos ativos
-   @EntityGraph(attributePaths = {"alunos"})
-   List<Instrumento> findByTipoAndAtivoTrue(InstrumentoTipo tipo);
 
    // Consulta incluindo inativos
    @EntityGraph(attributePaths = {"alunos"})
@@ -54,12 +49,15 @@ public interface InstrumentoRepository extends JpaRepository<Instrumento, Long> 
            "conteudoProgramatico.disciplinas",
            "conteudoProgramatico.disciplinas.topicos"
    })
-   @Query("SELECT DISTINCT i FROM Instrumento i WHERE i.id = :id AND i.ativo = true")
-   Optional<Instrumento> findWithConteudoCompletoById(Long id);
 
-   // Busca instrumento ativo com conteúdo programático básico
-   @EntityGraph(attributePaths = {"conteudoProgramatico"})
-   Optional<Instrumento> findWithConteudoByIdAndAtivoTrue(Long id);
+
+   @Query("SELECT i FROM Instrumento i " +
+           "LEFT JOIN FETCH i.conteudoProgramatico c " +
+           "LEFT JOIN FETCH c.disciplinas d " +
+           "LEFT JOIN FETCH d.topicos t " +
+           "LEFT JOIN FETCH t.docs dc " +
+           "WHERE i.id = :id AND c.ativo = true AND t.ativo = true AND dc.ativo = true")
+   Optional<Instrumento> findWithConteudoCompletoById(@Param("id") Long id);
 
    // Busca instrumento (qualquer status) com conteúdo programático básico
    @EntityGraph(attributePaths = {"conteudoProgramatico"})
@@ -67,10 +65,9 @@ public interface InstrumentoRepository extends JpaRepository<Instrumento, Long> 
 
    // Métodos adicionais para soft delete
    List<Instrumento> findAllByAtivoTrue();
-   List<Instrumento> findAllByAtivoFalse();
+
    Optional<Instrumento> findByIdAndAtivoTrue(Long id);
-   Optional<Instrumento> findByNomeAndAtivoTrue(String nome);
-   Optional<Instrumento> findByNome(String nome);
+
    Optional<Instrumento> findByNomeIgnoreCase(String nome);
 
 

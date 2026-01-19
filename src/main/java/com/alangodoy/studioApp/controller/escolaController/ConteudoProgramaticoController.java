@@ -5,14 +5,19 @@ import com.alangodoy.studioApp.business.escola.dto.in.conteudo.DisciplinaRequest
 import com.alangodoy.studioApp.business.escola.dto.in.conteudo.TopicoRequestDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.conteudo.ConteudoProgramaticoResponseDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.conteudo.DisciplinaResponseDTO;
+import com.alangodoy.studioApp.business.escola.dto.out.conteudo.DocumentoResponseDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.conteudo.TopicoResponseDTO;
-import com.alangodoy.studioApp.business.escola.services.ConteudoProgramaticoService;
+import com.alangodoy.studioApp.business.escola.services.grade.ConteudoProgramaticoService;
+import com.alangodoy.studioApp.business.escola.services.grade.DocumentoService;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.Documento;
+import com.alangodoy.studioApp.infrastructure.infraEscola.repository.DocumentoRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -21,7 +26,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ConteudoProgramaticoController {
 
- private final ConteudoProgramaticoService conteudoService;
+    private final ConteudoProgramaticoService conteudoService;
+    private final DocumentoService documentoService;
+    private final DocumentoRepository documentoRepo;
 
     // ========== ENDPOINTS PRINCIPAIS ========== //
 
@@ -113,6 +120,43 @@ public class ConteudoProgramaticoController {
         List<TopicoResponseDTO> topicos = conteudoService.listarPorDisciplina(disciplinaId);
         return ResponseEntity.ok(topicos);
     }
+
+
+    @PostMapping("/topicos/{topicoId}/documentos")
+    public ResponseEntity<DocumentoResponseDTO> uploadDocumento(
+            @PathVariable Long topicoId,
+            @RequestParam("file") MultipartFile file) throws IOException {
+
+        DocumentoResponseDTO doc = documentoService.salvar(topicoId, file);
+        return ResponseEntity.status(HttpStatus.CREATED).body(doc);
+    }
+
+    @GetMapping("/documentos/{docId}")
+    public ResponseEntity<byte[]> download(@PathVariable Long docId) throws IOException {
+        byte[] conteudo = documentoService.carregar(docId);
+        Documento doc = documentoRepo.findById(docId).orElseThrow();
+
+        HttpHeaders headers = new HttpHeaders();
+        String contentType = doc.getTipo().equals("PDF")
+                ? "application/pdf"
+                : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        headers.setContentType(MediaType.parseMediaType(contentType));
+
+        // ✅ MUDE AQUI: inline para visualizar, attachment para download
+        headers.setContentDisposition(ContentDisposition.inline()  // ← ADICIONE
+                .filename(doc.getNome()).build());
+
+        return ResponseEntity.ok().headers(headers).body(conteudo);
+    }
+
+    @DeleteMapping("/documentos/{docId}")
+    public ResponseEntity<Void> excluirDocumento(@PathVariable Long docId) {
+        documentoService.deletar(docId);
+        return ResponseEntity.noContent().build();
+    }
+
+
+
     // ========== ENDPOINTS DE REMOÇÃO ========== //
 
     @DeleteMapping("/{instrumentoId}")

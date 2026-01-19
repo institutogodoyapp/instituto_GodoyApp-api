@@ -5,6 +5,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "topicos")
 @Setter
@@ -35,6 +38,10 @@ public class Topico {
     @Column(nullable = false)
     @Builder.Default
     private Boolean ativo = true;
+
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Documento> docs = new ArrayList<>();
 
 
 }

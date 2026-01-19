@@ -28,18 +28,6 @@ public interface ReposicaoRepository extends JpaRepository<Reposicao, Long> {
     // Busca reposições agendadas com data passada
     List<Reposicao> findByStatusAndNovaDataHoraBefore(StatusReposicao status, LocalDateTime dataHora);
 
-    // Busca reposições por aluno
-    @Query("SELECT r FROM Reposicao r WHERE r.aulaOriginal.aluno.id = :alunoId")
-    List<Reposicao> findByAlunoId(Long alunoId);
-
-    // Busca reposições por professor
-    @Query("SELECT r FROM Reposicao r WHERE r.aulaOriginal.professor.id = :professorId")
-    List<Reposicao> findByProfessorId(Long professorId);
-
-    // Busca reposições realizadas em um período
-    @Query("SELECT r FROM Reposicao r WHERE r.status = 'REALIZADA' AND r.dataRealizacao BETWEEN :inicio AND :fim")
-    List<Reposicao> findRealizadasPorPeriodo(LocalDateTime inicio, LocalDateTime fim);
-
     @Query("SELECT r FROM Reposicao r WHERE r.aulaOriginal.aluno.id = :alunoId")
     List<Reposicao> findByAulaOriginalAlunoId(Long alunoId);
 

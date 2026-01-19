@@ -7,6 +7,8 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Getter
@@ -19,7 +21,8 @@ public class AlunoInstrumentoMatriculaRequestDTO {
     private Long id;
     @NotNull
     private Long instrumentoId;
-
+    private Long numeroMatricula;
+    private LocalDate dataMatricula;
     private InstrumentoResponseDTO instrumento;
 
     private  Long alunoId;

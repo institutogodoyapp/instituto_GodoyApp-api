@@ -5,6 +5,7 @@ import com.alangodoy.studioApp.business.escola.converter.instrumento.Instrumento
 import com.alangodoy.studioApp.business.escola.dto.in.conteudo.ConteudoProgramaticoRequestDTO;
 import com.alangodoy.studioApp.business.escola.dto.in.instrumento.InstrumentoRequestDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.instrumento.InstrumentoResponseDTO;
+import com.alangodoy.studioApp.business.escola.services.grade.ConteudoProgramaticoService;
 import com.alangodoy.studioApp.infrastructure.EntityUpdate;
 import com.alangodoy.studioApp.infrastructure.enums.escola.InstrumentoTipo;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusSoft;
@@ -13,7 +14,6 @@ import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundExceptio
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Instrumento;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.ConteudoProgramatico;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.ConteudoProgramaticoRepository;
-import com.alangodoy.studioApp.infrastructure.infraEscola.repository.DisciplinaRepository;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.InstrumentoRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -22,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

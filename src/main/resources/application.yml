@@ -14,12 +14,28 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
+  servlet:
+    multipart:
+      enabled: true
+      file-size-threshold: 2MB
+      max-file-size: 80MB
+      max-request-size: 120MB
+# VOLUME RAILWAY
+
+cloudflare:
+  r2:
+    account-id: 60da1d74a5636ec82c02647e2b22eb9d # ${CLOUDFLARE_R2_ACCOUNT_ID}  # ex: abc123def456
+    access-key-id: b4238e1717375ba03ad31fc4c070a236 # ${CLOUDFLARE_R2_ACCESS_KEY_ID}
+    secret-key: de414f090174714d9c4a6248eeb41d16260b2b995fbabeda3844643f9eba228e #${CLOUDFLARE_R2_SECRET_ACCESS_KEY}
+    bucket-name: instituto-alan-godoy-docs-storage #${CLOUDFLARE_R2_BUCKET_NAME}  # nome do seu bucket
+    endpoint: https://60da1d74a5636ec82c02647e2b22eb9d.r2.cloudflarestorage.com #https://${CLOUDFLARE_R2_ACCOUNT_ID}.r2.cloudflarestorage.com
+
+
 logging:
   level:
-    org.hibernate.SQL: DEBUG          # SQL limpo
-    org.hibernate.orm.jdbc.bind: TRACE # Parâmetros (Hibernate 6+)
-    org.hibernate.type: TRACE         # Suporte adicional para tipos
-    org.hibernate: WARN
+    org.hibernate.SQL: DEBUG     # SQL limpo executado
+    org.hibernate: WARN          # Apenas warnings/erros do Hibernate
+    root: INFO                   # Nível base para o app
 
 server:
   port: ${PORT:8080}

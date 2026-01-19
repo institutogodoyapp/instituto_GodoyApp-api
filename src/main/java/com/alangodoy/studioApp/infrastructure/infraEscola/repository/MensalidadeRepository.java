@@ -19,7 +19,6 @@ import java.util.List;
 public interface MensalidadeRepository extends JpaRepository<Mensalidade, Long> {
 
 
-
     // Busca todas as mensalidades (para atualização em massa)
     List<Mensalidade> findAll();
 
@@ -29,8 +28,8 @@ public interface MensalidadeRepository extends JpaRepository<Mensalidade, Long> 
     // Método para buscar mensalidades por intervalo de data de vencimento
     List<Mensalidade> findByDataVencimentoBetween(LocalDate inicio, LocalDate fim);
 
- List<Mensalidade> findByStatusAndAtivoTrue(StatusMensalidade mensalidade);
- 
+    List<Mensalidade> findByStatusAndAtivoTrue(StatusMensalidade mensalidade);
+
     List<Mensalidade> findByStatusAndDataVencimentoBefore(
             StatusMensalidade status,
             LocalDate data);
@@ -43,30 +42,15 @@ public interface MensalidadeRepository extends JpaRepository<Mensalidade, Long> 
     @Query("SELECT COUNT(m) FROM Mensalidade m WHERE m.status IN ('ABERTA', 'ATRASADA') AND m.dataPagamento BETWEEN :inicio AND :fim")
     int countMensalidadesPendentesNoPeriodo(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 
-    List<Mensalidade> findByDataVencimentoAfter(LocalDate data);
-
-    List<Mensalidade> findByDataVencimentoAfterAndDataPagamentoIsNull(LocalDate dataVencimento);
-
     // Soma o valor das mensalidades PAGAS no período (por data de vencimento)
     @Query("SELECT COALESCE(SUM(m.valor), 0) FROM Mensalidade m WHERE m.status = :status AND m.dataPagamento BETWEEN :inicio AND :fim")
     BigDecimal sumValorPagoByPeriodo(@Param("status") StatusMensalidade status,
                                      @Param("inicio") LocalDate inicio,
                                      @Param("fim") LocalDate fim);
 
-    @Modifying
-    @Transactional
-    @Query("""
-           DELETE FROM Mensalidade a
-           WHERE a.dataUltimaAtualizacao < :dataHora
-           """)
-    void deleteMensalidadeAnteriores(
-            @Param("dataHora") LocalDateTime dataHora
-    );
-
 
     // Conta mensalidades PAGAS no período
     long countByStatusAndDataPagamentoBetween(StatusMensalidade status, LocalDate inicio, LocalDate fim);
 
 
-    boolean existsByAlunoAndDataVencimentoBetween(Aluno aluno, LocalDate localDate, LocalDate localDate1);
 }

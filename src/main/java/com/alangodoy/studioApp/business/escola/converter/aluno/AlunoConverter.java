@@ -23,11 +23,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AlunoConverter {
 
-
-    private final AulaConverter aulaConverter;
     private final MensalidadeConverter mensalidadeConverter;
-    private final InstrumentoConverter instrumentoConverter;
-    private final ProfessorConverter professorConverter;
     private final AlunoInstrumentoConverter alunoInstrumentoConverter;
 
     public Aluno toEntity(AlunoRequestDTO dto) {
@@ -51,42 +47,38 @@ public class AlunoConverter {
                 .filter(m -> m.getDataUltimaAtualizacao() != null)
                 .max(Comparator.comparing(Mensalidade::getDataUltimaAtualizacao));
 
-        AlunoResponseDTO dto = new AlunoResponseDTO();
-        dto.setId(entity.getId());
-        dto.setNome(entity.getNome());
-        dto.setCpf(entity.getCpf());
-        dto.setEmail(entity.getEmail());
-        dto.setTelefone(entity.getTelefone());
-        dto.setTelefoneResponsavel(entity.getTelefoneResponsavel());
-        dto.setAtivo(entity.isAtivo());
-        dto.setDataCadastro(entity.getDataCadastro());
-        dto.setStatusEntity(entity.getStatusEntity() == null ? StatusSoft.CRIADO : entity.getStatusEntity());
-        if(mensalidade.isPresent()) {
+        AlunoResponseDTO.AlunoResponseDTOBuilder builder =
+                AlunoResponseDTO.builder()
+                        .id(entity.getId())
+                        .nome(entity.getNome())
+                        .cpf(entity.getCpf())
+                        .email(entity.getEmail())
+                        .ativo(entity.isAtivo())
+                        .telefone(entity.getTelefone())
+                        .dataCadastro(entity.getDataCadastro())
+                        .telefoneResponsavel(entity.getTelefoneResponsavel())
+                        .dataCadastro(entity.getDataCadastro())
+                        .statusEntity(entity.getStatusEntity() == null ? StatusSoft.CRIADO : entity.getStatusEntity());
+
+        if (mensalidade.isPresent()) {
 
             LocalDate vencimento = mensalidade.get().getDataVencimento();
             Integer diaVencimento = vencimento != null ? vencimento.getDayOfMonth() : null;
 
-            dto.setValorMensalidade(mensalidade.get().getValor());
-            dto.setVencimentoMensalidade(diaVencimento);
+            builder.valorMensalidade(mensalidade.get().getValor());
+            builder.vencimentoMensalidade(diaVencimento);
 
-            dto.setMensalidades(mensalidade.stream()
+            builder.mensalidades(mensalidade.stream()
                     .map(mensalidadeConverter::toDTO)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet()));
         }
 
-
-
-        // Conversões aninhadas usando os outros converters
         if (entity.getInstrumentosAluno() != null) {
-            dto.setInstrumentos(alunoInstrumentoConverter.toDTOList(entity.getInstrumentosAluno()));
+            builder.instrumentos(alunoInstrumentoConverter.toDTOList(entity.getInstrumentosAluno()));
         }
 
-
-
-
-
-        return dto;
+        return builder.build();
     }
 
 

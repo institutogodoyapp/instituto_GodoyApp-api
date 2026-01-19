@@ -31,23 +31,13 @@ public class StatusMensalidadeHistoricoConverter {
     }
 
     private MensalidadeResponseDTO toMensalidadeResponseDTO(Mensalidade entity) {
-        MensalidadeResponseDTO dto = new MensalidadeResponseDTO();
-        dto.setValor(entity.getValor());
-        dto.setDataVencimento(entity.getDataVencimento());
-        dto.setDataPagamento(entity.getDataPagamento());
-        dto.setStatus(entity.getStatus());
-        return dto;
-    }
-
-    public Mensalidade toMensalidadeRequestEntity(MensalidadeResponseDTO dto) {
-        return Mensalidade.builder()
-                .valor(dto.getValor())
-                .dataVencimento(dto.getDataVencimento())
-                .dataPagamento(dto.getDataPagamento())
-                .status(dto.getStatus())
-                // .tipo(dto.getTipo())
-                // .fabricante(dto.getFabricante())
+        return MensalidadeResponseDTO.builder()
+                .valor(entity.getValor())
+                .dataVencimento(entity.getDataVencimento())
+                .dataPagamento(entity.getDataPagamento())
+                .status(entity.getStatus())
                 .build();
+
     }
 
 }

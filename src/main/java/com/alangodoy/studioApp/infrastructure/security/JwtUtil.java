@@ -75,8 +75,6 @@ public class JwtUtil {
     }
 
 
-
-
     public Claims extractClaims(String token) throws JwtException {
         if (token == null || token.trim().isEmpty()) {
             throw new IllegalArgumentException("Token não pode ser nulo ou vazio");

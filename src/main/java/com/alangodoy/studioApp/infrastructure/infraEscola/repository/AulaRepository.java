@@ -29,44 +29,22 @@ public interface AulaRepository extends JpaRepository<Aula, Long> {
     @EntityGraph(attributePaths = {"aluno", "professor"})
     List<Aula> findByAlunoIdOrderByDataHoraAsc(Long alunoId);
 
-    boolean existsByDiaSemanaAulaAndHorarioAula(DayOfWeek diaSemanaAula, LocalTime horarioAula);
-
-
-    boolean existsByProfessorIdAndDataHora(Long professorId, LocalDateTime dataHora);
-
-    @EntityGraph(attributePaths = {"aluno"})
-    List<Aula> findByAlunoIdAndStatus(Long alunoId, StatusAula status);
-
-
-    @Query("SELECT a FROM Aula a WHERE FUNCTION('DAYOFWEEK', a.dataHora) = :diaSemana")
-    List<Aula> findByDiaDaSemana(@Param("diaSemana") int diaSemana);
-
     @EntityGraph(attributePaths = {"aluno", "professor"})
     Page<Aula> findAll(Specification<Aula> spec, Pageable pageable);
 
 
     List<Aula> findByAndAlunoAtivoTrue();
 
-
     // Busca por aluno
     List<Aula> findByAlunoId(Long alunoId);
 
-    List<Aula> findByProfessorId(Long professorId);
-
     // Busca por período
     List<Aula> findByDataHoraBetween(LocalDateTime inicio, LocalDateTime fim);
-
-    // Busca por aluno e período
-
-
-    List<Aula> findByAlunoIdAndDataHoraBetween( Long alunoId, LocalDateTime inicio, LocalDateTime fim);
 
     // Busca por dia da semana
     @Query("SELECT a FROM Aula a WHERE FUNCTION('DAYOFWEEK', a.dataHora) = :diaSemanaValue")
     List<Aula> findByDiaSemana(@Param("diaSemanaValue") int diaSemanaValue);
 
-    // Busca por status
-    List<Aula> findByStatus(StatusAula status);
 
     // Busca completa com Specification
     List<Aula> findAll(Specification<Aula> spec);
@@ -76,18 +54,16 @@ public interface AulaRepository extends JpaRepository<Aula, Long> {
 
     boolean existsByProfessorAndDiaSemanaAulaAndHorarioAula(Professor professor, DayOfWeek diaSemana, LocalTime horario);
 
-    List<Aula> findByAlunoAndDataHoraAfter(Aluno aluno, LocalDateTime localDateTime);
 
     List<Aula> findByAlunoAndRecorrenteTrue(Aluno aluno);
 
 
-    List<Aula> findByProfessorIdAndDataHoraBetween(Long professorId, LocalDateTime localDateTime, LocalDateTime localDateTime1);
-
-    boolean existsByAlunoAndProfessorAndDataHora(Aluno aluno, Professor professor, LocalDateTime dataHoraAula);
+    List<Aula> findByProfessorIdAndDataHoraBetween(Long professorId, LocalDateTime dataInicio, LocalDateTime dataFim);
 
     Optional<Aula> findTopByAlunoOrderByDataHoraDesc(Aluno aluno);
 
     List<Aula> findByAlunoInstrumentoAndDataHoraAfter(AlunoInstrumento matricula, LocalDateTime now);
+
     @Modifying
     @Transactional
     @Query("""

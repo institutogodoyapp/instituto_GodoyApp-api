@@ -29,7 +29,6 @@ public class MatriculaService {
     private final InstrumentoRepository instrumentoRepository;
     private final AulaRepository aulaRepository;
     private final ProgressoService progressoService;
-log
     /**
      * Atualiza OU cria uma matrícula (AlunoInstrumento) dependendo se o DTO tem matriculaId.
      */

@@ -1,4 +1,4 @@
-package com.alangodoy.studioApp.business.escola.services;
+package com.alangodoy.studioApp.business.escola.services.grade;
 
 import com.alangodoy.studioApp.business.escola.converter.conteudo.ConteudoProgramaticoConverter;
 import com.alangodoy.studioApp.business.escola.converter.conteudo.DisciplinaConverter;
@@ -9,6 +9,7 @@ import com.alangodoy.studioApp.business.escola.dto.in.conteudo.TopicoRequestDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.conteudo.ConteudoProgramaticoResponseDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.conteudo.DisciplinaResponseDTO;
 import com.alangodoy.studioApp.business.escola.dto.out.conteudo.TopicoResponseDTO;
+import com.alangodoy.studioApp.business.escola.services.ProgressoService;
 import com.alangodoy.studioApp.infrastructure.EntityUpdate;
 import com.alangodoy.studioApp.infrastructure.exception.ConflitException;
 import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundException;
@@ -16,7 +17,6 @@ import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Instrumento;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.ConteudoProgramatico;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.Disciplina;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.Topico;
-import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.progresso.ProgressoDisciplina;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;

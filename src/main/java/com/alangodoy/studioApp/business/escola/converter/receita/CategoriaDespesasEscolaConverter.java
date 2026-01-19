@@ -12,14 +12,13 @@ import org.springframework.stereotype.Component;
 public class CategoriaDespesasEscolaConverter {
 
     public CategoriaDespesasEscolaResponseDTO toDTO(CategoriaDespesasEscola categoriaDespesas) {
-        CategoriaDespesasEscolaResponseDTO dto = new CategoriaDespesasEscolaResponseDTO();
-        dto.setId(categoriaDespesas.getId());
-        dto.setNome(categoriaDespesas.getNome());
-        dto.setDescricao(categoriaDespesas.getDescricao());
-        dto.setAtivo(categoriaDespesas.isAtivo());
-        dto.setStatus(categoriaDespesas.getStatus());
-
-        return dto;
+       return CategoriaDespesasEscolaResponseDTO.builder()
+                .id(categoriaDespesas.getId())
+                .nome(categoriaDespesas.getNome())
+                .descricao(categoriaDespesas.getDescricao())
+                .ativo(categoriaDespesas.isAtivo())
+                .status(categoriaDespesas.getStatus())
+                .build();
     }
 
 }

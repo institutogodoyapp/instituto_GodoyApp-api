@@ -24,6 +24,8 @@ public class AlunoInstrumentoConverter {
                 .horarioAula(entity.getHorarioAula())
                 .instrumento(instrumentoConverter.toInstrumentoDTO(entity.getInstrumento()))
                 .professor(professorConverter.toDTO(entity.getProfessor()))
+                .numeroMatricula(entity.getNumeroMatricula())
+                .dataMatricula(entity.getDataMatricula())
                 .instrumentoId(entity.getInstrumento().getId())
                 .professorId(entity.getProfessor().getId())
                 .alunoId(entity.getAluno().getId())

@@ -2,21 +2,54 @@ spring:
   config:
     activate:
       on-profile: prod
+
+  # PostgreSQL Railway
   datasource:
     url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
     username: ${PGUSER}
     password: ${PGPASSWORD}
     driver-class-name: org.postgresql.Driver
+
+  # JPA/Hibernate
   jpa:
     hibernate:
-      ddl-auto: validate  # IMPORTANTE: não usar update em produção
+      ddl-auto: update  # ✅ Perfeito para prod
     show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
 
+  # UPLOAD DE ARQUIVOS
+  servlet:
+    multipart:
+      enabled: true
+      file-size-threshold: 2MB
+      max-file-size: 80MB
+      max-request-size: 120MB
+
+cloudflare:
+  r2:
+    account-id: ${CLOUDFLARE_R2_ACCOUNT_ID}  # ex: abc123def456
+    access-key-id:  ${CLOUDFLARE_R2_ACCESS_KEY_ID}
+    secret-key: ${CLOUDFLARE_R2_SECRET_ACCESS_KEY}
+    bucket-name: ${CLOUDFLARE_R2_BUCKET_NAME}  # nome do seu bucket
+    endpoint: https://${CLOUDFLARE_R2_ACCOUNT_ID}.r2.cloudflarestorage.com
+
+# LOGGING
 logging:
   level:
+    root: INFO
+    com.alangodoy: INFO
     org.hibernate.SQL: WARN
     org.hibernate.type.descriptor.sql.BasicBinder: WARN
-    com.alangodoy: INFO
+    org.springframework.web: WARN
+
+# PERFORMANCE PROD
+server:
+  compression:
+    enabled: true
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10

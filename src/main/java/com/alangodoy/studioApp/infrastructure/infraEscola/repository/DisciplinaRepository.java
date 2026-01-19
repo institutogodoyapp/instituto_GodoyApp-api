@@ -13,13 +13,6 @@ import java.util.Optional;
 @Repository
 public interface DisciplinaRepository extends JpaRepository<Disciplina, Long> {
 
-    // Busca disciplinas ordenadas por nome (para selecionar a primeira)
-    @Query(value = "SELECT * FROM disciplina ORDER BY nome ASC", nativeQuery = true)
-    List<Disciplina> findAllByOrderByNomeAsc();
-    @Query("SELECT d FROM Disciplina d LEFT JOIN FETCH d.topicos WHERE d.id = :id")
-    Optional<Disciplina> findByIdWithTopicos(@Param("id") Long id);
-    List<Disciplina> findByConteudoId(Long conteudoId);
-
     @Query("SELECT d FROM Disciplina d JOIN d.topicos t WHERE t.id = :topicoId")
     Optional<Disciplina> findByTopicoId(@Param("topicoId") Long topicoId);
 }

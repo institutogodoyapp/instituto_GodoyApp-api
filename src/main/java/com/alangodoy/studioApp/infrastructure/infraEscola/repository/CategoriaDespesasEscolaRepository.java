@@ -9,7 +9,5 @@ import java.util.Optional;
 @Repository
 public interface CategoriaDespesasEscolaRepository extends JpaRepository<CategoriaDespesasEscola, Long> {
 
-    Optional<CategoriaDespesasEscola> findByNome(String nome);
-
     boolean existsByNomeAndAtivoTrue(String nome);
 }

@@ -36,7 +36,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long>, JpaSpec
         CAST(COUNT(CASE WHEN p.quantidadeEstoque = 0 THEN 1 END) AS Integer),
         COALESCE(SUM(p.quantidadeEstoque * CAST(p.precoVenda AS double)), 0)
     )
-    FROM Produto p 
+    FROM Produto p
     WHERE p.ativo = true
 """)
     MetricaDeEstoqueDTO findMetricasEstoque();

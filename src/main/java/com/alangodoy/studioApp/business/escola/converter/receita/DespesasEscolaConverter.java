@@ -11,15 +11,15 @@ import org.springframework.stereotype.Component;
 public class DespesasEscolaConverter {
 
     public DespesasEscolaResponseDTO toDTO(DespesasEscola despesa) {
-        DespesasEscolaResponseDTO dto = new DespesasEscolaResponseDTO();
-        dto.setDescricao(despesa.getDescricao());
-        dto.setValor(despesa.getValor());
-        dto.setData(despesa.getData());
-        dto.setCategoriaNome(despesa.getCategoria().getNome()); // Adicione este campo no DTO
-        dto.setAtivo(despesa.isAtivo());
-        dto.setId(despesa.getId());
-        dto.setCategoriaId(despesa.getCategoria().getId());
-        dto.setStatus(despesa.getStatus());
-        return dto;
+        return DespesasEscolaResponseDTO.builder()
+                .id(despesa.getId())
+                .descricao(despesa.getDescricao())
+                .valor(despesa.getValor())
+                .data(despesa.getData())
+                .categoriaId(despesa.getCategoria().getId())
+                .status(despesa.getStatus())
+                .categoriaNome(despesa.getCategoria().getNome())
+                .ativo(despesa.isAtivo())
+                .build();
     }
 }

@@ -23,13 +23,6 @@ public class ProgressoResumoConverter {
             return null;
         }
 
-        ProgressoResumoResponseDTO dto = new ProgressoResumoResponseDTO();
-        Aluno aluno = progressoes.get(0).getAluno();
-
-        // Mapeamento básico do aluno
-        dto.setAlunoId(aluno.getId());
-        dto.setAlunoNome(aluno.getNome());
-
         // Calcula totais consolidados
         long totalDisciplinas = progressoes.stream()
                 .mapToLong(p -> p.getDisciplinas().size())
@@ -51,23 +44,29 @@ public class ProgressoResumoConverter {
                 .filter(t -> t.getStatus() == StatusTopico.TOPICO_CONCLUIDO)
                 .count();
 
-        // Preenche os valores
-        dto.setTotalDisciplinas(totalDisciplinas);
-        dto.setDisciplinasConcluidas(disciplinasConcluidas);
-        dto.setTotalTopicos(totalTopicos);
-        dto.setTopicosConcluidos(topicosConcluidos);
+        Aluno aluno = progressoes.get(0).getAluno();
+
+        ProgressoResumoResponseDTO.ProgressoResumoResponseDTOBuilder builder =
+                ProgressoResumoResponseDTO.builder()
+                        .alunoId(aluno.getId())
+                        .alunoNome(aluno.getNome())
+                        .totalDisciplinas(totalDisciplinas)
+                        .disciplinasConcluidas(disciplinasConcluidas)
+                        .totalTopicos(totalTopicos)
+                        .topicosConcluidos(topicosConcluidos);
+
 
         // Calcula percentual geral
         if (totalDisciplinas > 0) {
             BigDecimal progresso = BigDecimal.valueOf(disciplinasConcluidas)
                     .divide(BigDecimal.valueOf(totalDisciplinas), 2, RoundingMode.HALF_UP)
                     .multiply(BigDecimal.valueOf(100));
-            dto.setProgressoGeral(progresso);
+            builder.progressoGeral(progresso);
         } else {
-            dto.setProgressoGeral(BigDecimal.ZERO);
+            builder.progressoGeral(BigDecimal.ZERO);
         }
 
-        return dto;
+        return builder.build();
     }
 
 }

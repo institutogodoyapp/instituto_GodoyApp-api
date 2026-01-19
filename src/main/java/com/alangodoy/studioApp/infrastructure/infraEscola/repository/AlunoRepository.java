@@ -25,23 +25,9 @@ public interface AlunoRepository extends JpaRepository <Aluno, Long> {
     @EntityGraph(attributePaths = {"aulas", "mensalidades"})
     List<Aluno> findByAtivoTrue();
 
-    // Consulta com paginação apenas para alunos ativos
-    @EntityGraph(attributePaths = {"instrumento"})
-    Page<Aluno> findByAtivoTrue(Pageable pageable);
-
     // Consulta com paginação incluindo inativos (apenas para admin)
     @EntityGraph(attributePaths = {"instrumento"})
     Page<Aluno> findAll(Pageable pageable);
-
-    @EntityGraph(attributePaths = {"instrumento", "instrumento.disciplinas"})
-    Optional<Aluno> findWithInstrumentoByIdAndAtivoTrue(Long id);
-
-    // Para operações administrativas que precisam buscar inclusive inativos
-    @EntityGraph(attributePaths = {"instrumento", "instrumento.disciplinas"})
-    Optional<Aluno> findWithInstrumentoById(Long id);
-
-    // Verifica se existe aluno ativo com o nome
-    boolean existsByNomeAndAtivoTrue(String nome);
 
     // Verifica se existe aluno com o nome independente do status
     boolean existsByNome(String nome);
@@ -51,17 +37,6 @@ public interface AlunoRepository extends JpaRepository <Aluno, Long> {
     // Busca alunos ativos com aulas recorrentes
     List<Aluno> findByAulasRecorrenteTrueAndAtivoTrue();
 
-    // Busca todos os alunos inativos
-    List<Aluno> findByAtivoFalse();
-
-    // Busca aluno ativo por nome
-    Optional<Aluno> findByNomeAndAtivoTrue(String nome);
-
-    // Busca aluno por nome independente do status
-    Optional<Aluno> findByNome(String nome);
-
-    // Contagem de alunos ativos
-    long countByAtivoTrue();
 
 
 }

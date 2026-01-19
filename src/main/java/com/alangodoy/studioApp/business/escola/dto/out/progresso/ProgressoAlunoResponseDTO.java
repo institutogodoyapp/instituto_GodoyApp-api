@@ -1,6 +1,7 @@
 package com.alangodoy.studioApp.business.escola.dto.out.progresso;
 
 
+import com.alangodoy.studioApp.infrastructure.enums.escola.InstrumentoTipo;
 import com.alangodoy.studioApp.infrastructure.enums.escola.StatusProgresso;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
@@ -21,6 +22,7 @@ public class ProgressoAlunoResponseDTO {
     private String alunoNome;
     private Long instrumentoId;
     private String instrumentoNome;
+    private InstrumentoTipo instrumentoTipo;
     private StatusProgresso status;
 
     @JsonFormat(pattern = "dd/MM/yyyy")

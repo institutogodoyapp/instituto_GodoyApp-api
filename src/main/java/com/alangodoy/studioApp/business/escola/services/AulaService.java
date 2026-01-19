@@ -115,9 +115,9 @@ public class AulaService {
         return aulaConverter.toDTOList(aulaRepository.findByAlunoId(alunoId));
     }
 
-    public List<AulaResponseDTO> buscarAulasPorProfessor(Long professorId) {
+    public List<AulaResponseDTO> buscarAulasPorProfessor(Long professorId, LocalDateTime dataInicio, LocalDateTime dataFim) {
 
-        List<Aula> aulaPorProfessor = aulaRepository.findByProfessorId(professorId);
+        List<Aula> aulaPorProfessor = aulaRepository.findByProfessorIdAndDataHoraBetween(professorId, dataInicio, dataFim);
         return aulaConverter.toDTOList(aulaPorProfessor);
     }
 
@@ -129,6 +129,17 @@ public class AulaService {
         );
 
         return validarListaVazia(aulas);
+    }
+
+    public AulaResponseDTO atualizarObservacoes(Long id, String observacoes) {
+        Aula aula = aulaRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Aula não encontrada: " + id));
+log.info("observacoes: " + observacoes);
+        aula.setObservacoes(observacoes);
+
+        Aula aulaSalva = aulaRepository.save(aula);
+
+        return aulaConverter.toMatriculaDTO(aulaSalva);
     }
 
     public List<AulaResponseDTO> buscarAulasEstaSemana() {
@@ -157,54 +168,22 @@ public class AulaService {
     }
 
 
-
     @Transactional
     public ReposicaoResponseDTO marcarReposicao(ReposicaoRequestDTO reposicaoDTO) {
-        // 1. Validação inicial do DTO
-        if (reposicaoDTO.getNovaDataHora() == null) {
-            throw new IllegalArgumentException("A nova data/hora é obrigatória");
-        }
 
-        // 2. Busca a aula original
+        // 1. Busca a aula original
         Aula aulaOriginal = aulaRepository.findById(reposicaoDTO.getAulaOriginalId())
                 .orElseThrow(() -> new RuntimeException("Aula original não encontrada"));
 
-        // 3. Validações de negócio
-        if (aulaOriginal.getReposicao() != null) {
-            throw new IllegalStateException("Esta aula já possui uma reposição agendada");
-        }
-
-        if (reposicaoDTO.getNovaDataHora().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("A data de reposição deve ser futura");
-        }
-
-
-        // 4. Cria e persiste a aula de reposição PRIMEIRO
-        Aula aulaReposicao = new Aula();
-        // 2. Cria a aula de reposição com todas as relações
-        aulaReposicao.setAluno(aulaOriginal.getAluno()); // ESSENCIAL
-        aulaReposicao.setProfessor(aulaOriginal.getProfessor()); // ESSENCIAL
-        aulaReposicao.setDataHora(reposicaoDTO.getNovaDataHora());
-        aulaReposicao.setAlunoInstrumento(aulaOriginal.getAlunoInstrumento());
-        aulaReposicao.setDuracao(60);
-        aulaReposicao.setStatus(StatusAula.AGENDADA);
-        aulaReposicao.setTipoAula(TipoAula.AULA_REPOSICAO);
-        aulaReposicao.setObservacoes("Reposição da aula de " + aulaOriginal.getDataHora());
-        aulaReposicao.setDiaSemanaAula(DayOfWeek.of(reposicaoDTO.getNovaDataHora().getDayOfWeek().getValue()));
-        aulaReposicao.setHorarioAula(reposicaoDTO.getNovaDataHora().toLocalTime());
+        // 2. validações
+        validacoesMarcarReposicao(reposicaoDTO, aulaOriginal);
+        // 3. Cria a aula de reposição com todas as relações
+        Aula aulaReposicao = aulaReposicaoBuild(reposicaoDTO, aulaOriginal);
+        // 4. Persiste a aula reposição
         aulaReposicao = aulaRepository.save(aulaReposicao);
 
         // 5. Cria a reposição COM TODOS OS CAMPOS OBRIGATÓRIOS
-        Reposicao reposicao = new Reposicao();
-        reposicao.setAulaOriginal(aulaOriginal);
-        reposicao.setAulaReposicao(aulaReposicao);
-        reposicao.setNovaDataHora(reposicaoDTO.getNovaDataHora()); // ESSENCIAL
-        reposicao.setMotivo(reposicaoDTO.getMotivo());
-        reposicao.setStatus(StatusReposicao.AGENDADA);
-        reposicao.setTipoAula(TipoAula.AULA_REPOSICAO);
-        reposicao.setDataSolicitacao(LocalDateTime.now());
-
-
+        Reposicao reposicao = reposicaoBuild(aulaReposicao, reposicaoDTO, aulaOriginal);
         // 6. Persiste a reposição
         reposicao = reposicaoRepository.save(reposicao);
 
@@ -374,56 +353,61 @@ public class AulaService {
     }
 
 
-    public List<HorarioDisponivelDTO> getAlunoHorariosDisponiveis(Long alunoId, LocalDate dataInicio, LocalDate dataFim) {
-        // 1. Buscar todas as janelas de funcionamento da escola
-        List<DisponibilidadeEscola> disponibilidades = disponibilidadeEscolaRepository.findByAtivoTrue();
-
-
-        // 2. Buscar aulas agendadas no período
-        List<Aula> aulasAgendadas = aulaRepository.findByAlunoIdAndDataHoraBetween(
-                alunoId,
-                dataInicio.atStartOfDay(),
-                dataFim.atTime(LocalTime.MAX)
-        );
-
-        // 3. Gerar slots de 30 minutos respeitando a disponibilidade
-        List<HorarioDisponivelDTO> horariosDisponiveis = new ArrayList<>();
-
-        LocalDate dataAtual = dataInicio;
-        while (!dataAtual.isAfter(dataFim)) {
-            DayOfWeek dia = dataAtual.getDayOfWeek();
-
-            for (DisponibilidadeEscola disp : disponibilidades) {
-                if (disp.getDiaSemana() == dia) {
-                    LocalDateTime slot = LocalDateTime.of(dataAtual, disp.getHoraInicio());
-                    LocalDateTime fim = LocalDateTime.of(dataAtual, disp.getHoraFim());
-
-                    while (slot.isBefore(fim)) {
-                        LocalDateTime finalSlot = slot;
-                        boolean ocupado = aulasAgendadas.stream()
-                                .anyMatch(aula -> aula.getDataHora().equals(finalSlot));
-
-                        if (!ocupado) {
-                            horariosDisponiveis.add(HorarioDisponivelDTO.builder().dataHora(slot).build());
-
-                        }
-
-                        slot = slot.plusMinutes(60);
-                    }
-                }
-            }
-            dataAtual = dataAtual.plusDays(1);
-        }
-
-        return horariosDisponiveis;
-    }
-
-
     public List<ReposicaoResponseDTO> getAllRepositions() {
         List<Reposicao> reposicao = reposicaoRepository.findAll();
 
         return reposicaoConverter.toDTOList(reposicao);
     }
+
+    private Reposicao reposicaoBuild(Aula aulaReposicao, ReposicaoRequestDTO reposicaoDTO, Aula aulaOriginal) {
+        return Reposicao.builder()
+                .aulaOriginal(aulaOriginal)
+                .aulaReposicao(aulaReposicao)
+                .novaDataHora(reposicaoDTO.getNovaDataHora())
+                .motivo(reposicaoDTO.getMotivo())
+                .status(StatusReposicao.AGENDADA)
+                .tipoAula(TipoAula.AULA_REPOSICAO)
+                .dataSolicitacao(LocalDateTime.now())
+                .build();
+
+    }
+
+    private Aula aulaReposicaoBuild(ReposicaoRequestDTO reposicaoDTO, Aula aulaOriginal) {
+        return  Aula.builder()
+                .aluno(aulaOriginal.getAluno())
+                .professor(aulaOriginal.getProfessor())
+                .dataHora(reposicaoDTO.getNovaDataHora())
+                .alunoInstrumento(aulaOriginal.getAlunoInstrumento())
+                .duracao(60)
+                .status(StatusAula.AGENDADA)
+                .tipoAula(TipoAula.AULA_REPOSICAO)
+                .observacoes("Reposição da aula de " + aulaOriginal.getDataHora())
+                .diaSemanaAula(DayOfWeek.of(reposicaoDTO.getNovaDataHora().getDayOfWeek().getValue()))
+                .horarioAula(reposicaoDTO.getNovaDataHora().toLocalTime())
+                .build();
+
+    }
+
+    private void validacoesMarcarReposicao(ReposicaoRequestDTO reposicaoDTO, Aula aulaOriginal) {
+
+        // 1. Validação inicial do DTO
+        if (reposicaoDTO.getNovaDataHora() == null) {
+            throw new IllegalArgumentException("A nova data/hora é obrigatória");
+        }
+
+
+        // 3. Validações de negócio
+        if (aulaOriginal.getReposicao() != null) {
+            throw new IllegalStateException("Esta aula já possui uma reposição agendada");
+        }
+
+        if (reposicaoDTO.getNovaDataHora().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("A data de reposição deve ser futura");
+        }
+
+    }
+
+
 
 }
 

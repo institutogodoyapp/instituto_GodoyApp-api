@@ -10,7 +10,5 @@ import java.util.List;
 
 @Repository
 public interface MovimentacaoEstoqueRepository extends JpaRepository<MovimentacaoEstoque, Long> {
-    List<MovimentacaoEstoque> findByProdutoId(Long produtoId);
 
-    List<MovimentacaoEstoque> findByDataBetween(LocalDateTime inicio, LocalDateTime fim);
 }

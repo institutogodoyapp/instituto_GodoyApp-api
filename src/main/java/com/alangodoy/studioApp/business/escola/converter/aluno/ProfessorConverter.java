@@ -22,8 +22,6 @@ import java.util.stream.Collectors;
 public class ProfessorConverter {
 
     private final InstrumentoConverter instrumentoConverter;
-    private final AulaConverter aulaConverter;
-    private final MensalidadeConverter mensalidadeConverter;
 
 
     public Professor toEntity(ProfessorResponseDTO dto) {
@@ -36,19 +34,6 @@ public class ProfessorConverter {
                 .telefone(dto.getTelefone())
                 .ativo(dto.getAtivo())
                 .statusEntity(dto.getStatusEntity())
-                .build();
-    }
-
-    public Professor toEntityFromRequest(ProfessorRequestDTO dto) {
-        if (dto == null) return null;
-
-        return Professor.builder()
-                .nome(dto.getNome())
-                .cpf(dto.getCpf())
-                .email(dto.getEmail())
-                .telefone(dto.getTelefone())
-                .ativo(dto.getAtivo())
-                .statusEntity(dto.getStatus())
                 .build();
     }
 
@@ -85,21 +70,5 @@ public class ProfessorConverter {
                 .toList();
     }
 
-
-    public AlunoResponseDTO toAlunoDTO(Aluno entity) {
-        if (entity == null) return null;
-
-        AlunoResponseDTO dto = new AlunoResponseDTO();
-        dto.setId(entity.getId());
-        dto.setNome(entity.getNome());
-        dto.setCpf(entity.getCpf());
-        dto.setEmail(entity.getEmail());
-        dto.setTelefone(entity.getTelefone());
-        dto.setDataCadastro(entity.getDataCadastro());
-        dto.setStatusEntity(entity.getStatusEntity() == null ?  StatusSoft.CRIADO : entity.getStatusEntity());
-
-
-        return dto;
-    }
 
 }

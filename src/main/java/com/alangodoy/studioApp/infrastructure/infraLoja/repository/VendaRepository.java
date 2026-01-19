@@ -22,9 +22,6 @@ public interface VendaRepository extends JpaRepository<Venda, Long> {
             @Param("inicio") LocalDateTime inicio,
             @Param("fim") LocalDateTime fim);
 
-    // Consulta otimizada para buscar meses que têm vendas (opcional)
-    @Query("SELECT DISTINCT YEAR(v.data) as ano, MONTH(v.data) as mes FROM Venda v WHERE YEAR(v.data) = :ano ORDER BY mes")
-    List<Object[]> findMesesComVendasPorAno(@Param("ano") int ano);
 
     @Query("""
     SELECT new com.alangodoy.studioApp.business.loja.dto.out.MetricasVendas(
