@@ -53,12 +53,15 @@ public class ConteudoProgramaticoController {
     public ResponseEntity<ConteudoProgramaticoResponseDTO> buscarConteudoCompleto(
             @PathVariable Long instrumentoId) {
         ConteudoProgramaticoResponseDTO response = conteudoService.buscarConteudoCompleto(instrumentoId);
+
         return ResponseEntity.ok(response);
     }
 
     @GetMapping
     public ResponseEntity<List<ConteudoProgramaticoResponseDTO>> listarTodosConteudos() {
         List<ConteudoProgramaticoResponseDTO> response = conteudoService.listarTodosConteudos();
+
+
         return ResponseEntity.ok(response);
     }
 

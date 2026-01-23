@@ -53,11 +53,9 @@ public class MensalidadeController {
      */
     @GetMapping("mensalidade/{mensalidadeId}/periodo")
     public ResponseEntity<List<StatusMensalidadeHistoricoResponseDTO>> getHistoricoPorPeriodo(
-            @PathVariable Long mensalidadeId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim) {
+            @PathVariable Long mensalidadeId) {
 
-        return ResponseEntity.ok(mensalidadeService.buscarHistoricoPorPeriodo(mensalidadeId, inicio, fim));
+        return ResponseEntity.ok(mensalidadeService.buscarHistoricoPorPeriodo(mensalidadeId));
     }
 
 

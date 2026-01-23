@@ -16,6 +16,7 @@ import com.alangodoy.studioApp.infrastructure.exception.ResourceNotFoundExceptio
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.Instrumento;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.ConteudoProgramatico;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.Disciplina;
+import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.Documento;
 import com.alangodoy.studioApp.infrastructure.infraEscola.entity.pedagogico.grade.Topico;
 import com.alangodoy.studioApp.infrastructure.infraEscola.repository.*;
 import jakarta.persistence.EntityNotFoundException;
@@ -27,8 +28,13 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
+
 
 @Service
 @Transactional
@@ -107,6 +113,8 @@ public class ConteudoProgramaticoService {
      * Atualiza uma disciplina existente
      */
     public DisciplinaResponseDTO atualizarDisciplina(Long disciplinaId, DisciplinaRequestDTO disciplinaDTO) {
+
+
         Disciplina disciplina = disciplinaRepository.findById(disciplinaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Disciplina não encontrada"));
 
@@ -208,13 +216,14 @@ public class ConteudoProgramaticoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Instrumento não encontrado"));
         ConteudoProgramatico conteudoAtivo = instrumento.getConteudoAtivo();
 
+       ConteudoProgramatico conteudoFiltrado = filtrarConteudoCompleto(conteudoAtivo);
+
         if (conteudoAtivo == null) {
             throw new ResourceNotFoundException("Conteúdo programático ativo não encontrado para este instrumento");
         }
 
-        return conteudoMapper.toCPDTO(conteudoAtivo);
+        return conteudoMapper.toCPDTO(conteudoFiltrado);
     }
-
     /**
      * Lista todos os conteúdos programáticos (para administração)
      */
@@ -241,6 +250,32 @@ public class ConteudoProgramaticoService {
         return instrumentoRepository.findWithConteudoCompletoById(instrumentoId)
                 .map(Instrumento::getConteudoAtivo)
                 .orElseThrow(() -> new ResourceNotFoundException("Conteúdo programático não encontrado"));
+    }
+
+    private ConteudoProgramatico filtrarConteudoCompleto(ConteudoProgramatico cp) {
+        return Optional.ofNullable(cp)
+                .filter(ConteudoProgramatico::getAtivo)
+                .map(c -> {
+                    filtrarDisciplinasAtivas(c);
+                    return c;
+                }).orElse(null);
+    }
+
+    private void filtrarDisciplinasAtivas(ConteudoProgramatico cp) {
+        if (cp.getDisciplinas() != null) {
+            cp.getDisciplinas().removeIf(d -> !d.getAtivo());
+            cp.getDisciplinas().forEach(this::filtrarTopicosAtivos);
+        }
+    }
+    private void filtrarTopicosAtivos(Disciplina d) {
+        if (d.getTopicos() != null) {
+            d.getTopicos().removeIf(t -> !t.getAtivo());  // Remove inativos
+            d.getTopicos().forEach(t -> {  // Filtra docs nos restantes
+                if (t.getDocs() != null) {
+                    t.getDocs().removeIf(doc -> !doc.getAtivo());  // ← CRUCIAL: removeIf, NÃO set
+                }
+            });
+        }
     }
 
     private void processarAtualizacaoDisciplinas(ConteudoProgramatico conteudo, List<DisciplinaRequestDTO> disciplinasDTO) {
@@ -286,6 +321,9 @@ public class ConteudoProgramaticoService {
 
         conteudo.getDisciplinas().removeIf(d -> !idsDisciplinas.contains(d.getId()));
     }
+
+
+
 
     private void processarAtualizacaoTopicos(Disciplina disciplina, List<TopicoRequestDTO> topicosDTO) {
         Map<Long, Topico> topicosExistentes = disciplina.getTopicos().stream()

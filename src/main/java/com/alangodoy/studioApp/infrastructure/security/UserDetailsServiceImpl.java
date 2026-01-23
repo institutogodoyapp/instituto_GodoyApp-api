@@ -2,6 +2,7 @@ package com.alangodoy.studioApp.infrastructure.security;
 
 import com.alangodoy.studioApp.infrastructure.infraAuth.entity.Usuario;
 import com.alangodoy.studioApp.infrastructure.infraAuth.repository.UsuarioRepository;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -27,11 +28,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         Usuario usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + email));
 
-        // Cria e retorna um objeto UserDetails com base no usuário encontrado
-        return org.springframework.security.core.userdetails.User
-                .withUsername(usuario.getEmail()) // Define o nome de usuário como o e-mail
-                .password(usuario.getSenha()) // Define a senha do usuário
+        return User.builder()
+                .username(usuario.getEmail())
+                .password(usuario.getSenha())
                 .roles(usuario.getRole().name())
-                .build(); // Constrói o objeto UserDetails
+                .build();
     }
 }

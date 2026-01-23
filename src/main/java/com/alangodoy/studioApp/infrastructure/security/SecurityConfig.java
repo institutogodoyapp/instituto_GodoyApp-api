@@ -32,7 +32,6 @@ public class SecurityConfig {
 
     public static final String SECURITY_SCHEME = "bearerAuth";
 
-
     private static final String CORS_URL = "https://institutomusical-alangodoy.vercel.app";
     // Instâncias de JwtUtil e UserDetailsService injetadas pelo Spring
     private final JwtUtil jwtUtil;
@@ -56,7 +55,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuario/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/usuario").permitAll()
+                       //.requestMatchers(HttpMethod.POST, "/usuario").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuario/refresh").permitAll()
                         //   .requestMatchers("/usuario/**").authenticated()
                         .requestMatchers("/admin/**").hasRole("ADMIN")

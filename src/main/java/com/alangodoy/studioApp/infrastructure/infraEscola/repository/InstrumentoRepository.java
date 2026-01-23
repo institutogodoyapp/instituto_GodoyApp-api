@@ -47,16 +47,9 @@ public interface InstrumentoRepository extends JpaRepository<Instrumento, Long> 
    @EntityGraph(attributePaths = {
            "conteudoProgramatico",
            "conteudoProgramatico.disciplinas",
-           "conteudoProgramatico.disciplinas.topicos"
+           "conteudoProgramatico.disciplinas.topicos",
+           "conteudoProgramatico.disciplinas.topicos.docs"
    })
-
-
-   @Query("SELECT i FROM Instrumento i " +
-           "LEFT JOIN FETCH i.conteudoProgramatico c " +
-           "LEFT JOIN FETCH c.disciplinas d " +
-           "LEFT JOIN FETCH d.topicos t " +
-           "LEFT JOIN FETCH t.docs dc " +
-           "WHERE i.id = :id AND c.ativo = true AND t.ativo = true AND dc.ativo = true")
    Optional<Instrumento> findWithConteudoCompletoById(@Param("id") Long id);
 
    // Busca instrumento (qualquer status) com conteúdo programático básico

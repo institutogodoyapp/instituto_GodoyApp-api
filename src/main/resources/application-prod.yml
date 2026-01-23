@@ -13,7 +13,7 @@ spring:
   # JPA/Hibernate
   jpa:
     hibernate:
-      ddl-auto: update  # ✅ Perfeito para prod
+      ddl-auto: validate  # ✅ Perfeito para prod
     show-sql: false
     properties:
       hibernate:

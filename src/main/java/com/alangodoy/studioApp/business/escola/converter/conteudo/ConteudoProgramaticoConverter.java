@@ -141,7 +141,7 @@ public class ConteudoProgramaticoConverter {
 
 
     public ConteudoProgramaticoResponseDTO toCPDTO(ConteudoProgramatico conteudo) {
-        log.info("Disciplinas carregadas: {}", conteudo.getDisciplinas().size());
+
         ConteudoProgramaticoResponseDTO dto = new ConteudoProgramaticoResponseDTO();
         dto.setId(conteudo.getId());
         dto.setStatus(conteudo.getStatus() == null ? StatusSoft.CRIADO : conteudo.getStatus());
@@ -165,7 +165,7 @@ public class ConteudoProgramaticoConverter {
                     disciplinaDTO.setOrdem(disciplina.getOrdem());
                     disciplinaDTO.setAtivo(disciplina.getAtivo());
                     disciplinaDTO.setStatus(disciplina.getStatus() == null ? StatusSoft.CRIADO : disciplina.getStatus());
-                    log.info("Topicos em {}: {}", disciplina.getNome(), disciplina.getTopicos().size());
+
 
                     // Convertendo os tópicos
                     Set<TopicoResponseDTO> topicoDTOs = disciplina.getTopicos().stream()
@@ -193,7 +193,7 @@ public class ConteudoProgramaticoConverter {
                                         .toList()
                                         : List.of();
 
-                                log.info("Docs em tópico {}: {}", topico.getId(), docsDTO.size());
+
                                 topicoDTO.setDocs(docsDTO);
                                 return topicoDTO;
 

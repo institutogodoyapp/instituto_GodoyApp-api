@@ -77,11 +77,9 @@ public class AlunoService {
         // 1️⃣ Inativar aluno
         aluno.setAtivo(false);
 
-        // 2️⃣ Cancelar aulas futuras de TODAS as matrículas
+        // 2️⃣ Cancelar  TODAS as matrículas
         for (AlunoInstrumento matricula : aluno.getInstrumentosAluno()) {
-            aulaRepository.deleteFutureAulasByAlunoInstrumento(
-                    matricula, LocalDateTime.now()
-            );
+           matriculaService.deletarMatricula(matricula.getId());
         }
 
         // 3️⃣ Tratar mensalidades em aberto (regra de negócio sua)
@@ -125,13 +123,14 @@ public class AlunoService {
             validarDisponibilidadeProfessor(professor, dto.getDiaSemanaAula(), dto.getHorarioAula());
 
             validarHorarioDisponivel(professor, dto.getDiaSemanaAula(), dto.getHorarioAula());
-log.info("dataMatricula: " + dto.getDataMatricula());
+
             LocalDate dataMatricula = dto.getDataMatricula() != null ? dto.getDataMatricula() : LocalDate.now();
 
             AlunoInstrumento matricula = AlunoInstrumento.builder()
                     .aluno(aluno)
                     .instrumento(instrumento)
                     .professor(professor)
+                    .numeroMatricula(dto.getNumeroMatricula())
                     .dataMatricula(dataMatricula)
                     .diaSemanaAula(dto.getDiaSemanaAula())
                     .horarioAula(dto.getHorarioAula())
@@ -139,11 +138,7 @@ log.info("dataMatricula: " + dto.getDataMatricula());
 
 
             aluno.getInstrumentosAluno().add(matricula);
-            AlunoInstrumento matriculaSalva = alunoInstrumentoRepository.save(matricula);
 
-            Long number = alunoInstrumentoRepository.proximoNumeroPorData(matriculaSalva.getDataMatricula());
-
-            matricula.setNumeroMatricula(number);
 
             alunoInstrumentoRepository.save(matricula);
             // Cria a aula inicial marcando como recorrente

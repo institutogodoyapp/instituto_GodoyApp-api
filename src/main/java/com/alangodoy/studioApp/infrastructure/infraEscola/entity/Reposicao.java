@@ -26,11 +26,11 @@ public class Reposicao {
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "aula_original_id", nullable = false)
+    @JoinColumn(name = "aula_original_id", nullable = true)
     private Aula aulaOriginal;
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "aula_reposicao_id", nullable = false)
+    @JoinColumn(name = "aula_reposicao_id", nullable = true)
     private Aula aulaReposicao;
 
     @Enumerated(EnumType.STRING)

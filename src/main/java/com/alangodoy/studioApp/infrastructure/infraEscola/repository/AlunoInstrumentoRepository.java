@@ -13,5 +13,5 @@ public interface AlunoInstrumentoRepository extends JpaRepository<AlunoInstrumen
   boolean existsByAlunoIdAndInstrumentoId(Long alunoId, Long instrumentoId);
 
   @Query("SELECT COALESCE(COUNT(m.id) + 1, 1L) FROM AlunoInstrumento m WHERE m.ativo = true AND m.dataMatricula < :dataMatricula")
-  Long proximoNumeroPorData(@Param("dataMatricula") LocalDate dataMatricula);
+  Long proximoNumeroPorData(@Param("dataMatricula") LocalDateTime dataMatricula);
 }

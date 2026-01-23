@@ -134,7 +134,7 @@ public class AulaService {
     public AulaResponseDTO atualizarObservacoes(Long id, String observacoes) {
         Aula aula = aulaRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Aula não encontrada: " + id));
-log.info("observacoes: " + observacoes);
+
         aula.setObservacoes(observacoes);
 
         Aula aulaSalva = aulaRepository.save(aula);

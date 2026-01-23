@@ -164,30 +164,30 @@ public class DocumentoService {
         } else if (doc.getAtivo() != true) {
             throw new IllegalStateException("já Excluído");
         }
-        log.info("caminho do arquivo: " + doc.getCaminho());
+
         String keyAtual = doc.getCaminho();
         String nomeArquivo = keyAtual.substring(keyAtual.lastIndexOf("/") + 1);
         String novaKey = "lixeira/" + nomeArquivo;
-        log.info("caminho do arquivo:{},{},{} ", keyAtual, nomeArquivo, novaKey);
+
         S3Client s3Client = createS3Client();
 
         CopyObjectRequest copyReq = CopyObjectRequest.builder()
                 .sourceBucket(bucketName).sourceKey(keyAtual)
                 .destinationBucket(bucketName).destinationKey(novaKey)
                 .build();
-        log.info("copiando: ");
+
         s3Client.copyObject(copyReq);
-        log.info("copiado: " + doc.getCaminho());
+
         DeleteObjectRequest deleteReq = DeleteObjectRequest.builder()
                 .bucket(bucketName).key(keyAtual)
                 .build();
 
         s3Client.deleteObject(deleteReq);
-        log.info("deletado: " + doc.getCaminho());
-        s3Client.close();
 
-        doc.setAtivo(false);
+        s3Client.close();
+doc.setAtivo(false);
         documentoRepo.save(doc);
+
 
 
     }

@@ -33,6 +33,7 @@ public class StatusMensalidadeHistoricoConverter {
     private MensalidadeResponseDTO toMensalidadeResponseDTO(Mensalidade entity) {
         return MensalidadeResponseDTO.builder()
                 .valor(entity.getValor())
+                .alunoNome(entity.getAluno().getNome())
                 .dataVencimento(entity.getDataVencimento())
                 .dataPagamento(entity.getDataPagamento())
                 .status(entity.getStatus())

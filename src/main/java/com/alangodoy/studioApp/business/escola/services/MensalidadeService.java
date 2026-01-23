@@ -87,8 +87,9 @@ public class MensalidadeService {
     }
 
     public List<StatusMensalidadeHistoricoResponseDTO> buscarHistoricoPorPeriodo(
-            Long mensalidadeId, LocalDate inicio, LocalDate fim) {
-
+            Long mensalidadeId) {
+LocalDate inicio = LocalDate.now();
+LocalDate fim = LocalDate.now();
         mensalidadeRepository.findById(mensalidadeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Mensalidade não encontrada"));
 
