@@ -3,6 +3,7 @@ package com.alangodoy.studioApp.infrastructure.security;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +37,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
     public void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        log.info("token1:  {}",request.getCookies());
         String path = request.getRequestURI();
 
         String method = request.getMethod();
@@ -48,10 +50,27 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             return;
         }
 
-        final String authorizationHeader = request.getHeader("Authorization");
+        //Extrai accesstoken do cookie
 
-        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            final String token = authorizationHeader.substring(7);
+        String token = null;
+        Cookie[] cookies = request.getCookies();
+        log.info("token1:  {}",request.getMethod());
+        if (cookies != null) {
+
+
+            for (Cookie cookie : cookies) {
+
+                if("access_token".equals(cookie.getName())) {
+                    token = cookie.getValue();
+
+
+                    break;
+                }
+            }
+        }
+log.info("token: {}",token);
+
+        if (token != null && !token.trim().isEmpty()) {
 
             try {
 

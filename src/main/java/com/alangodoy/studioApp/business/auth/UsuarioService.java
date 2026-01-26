@@ -14,13 +14,26 @@ import com.alangodoy.studioApp.infrastructure.infraAuth.entity.Usuario;
 import com.alangodoy.studioApp.infrastructure.infraAuth.repository.EnderecoRepository;
 import com.alangodoy.studioApp.infrastructure.infraAuth.repository.UsuarioRepository;
 import com.alangodoy.studioApp.infrastructure.security.JwtUtil;
+import feign.FeignException;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +42,9 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final UsuarioConverter usuarioConverter;
+    private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
+    private final UserDetailsService userDetailsService;
     private final JwtUtil jwtUtil;
     private final EnderecoRepository enderecoRepository;
 
@@ -185,5 +200,133 @@ public class UsuarioService {
 
         // Adicione mais validações conforme necessário
         // Exemplo: pelo menos um número, uma letra maiúscula, etc.
+    }
+
+    public Map<String, String> login(UsuarioRequestDTO usuarioDTO, HttpServletResponse resp) {
+
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(usuarioDTO.getEmail(), usuarioDTO.getSenha())
+        );
+
+        // Busca o usuário completo no banco
+        Usuario usuario = usuarioRepository.findByEmail(usuarioDTO.getEmail())
+                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+
+        // Gera ambos os tokens
+        String accessToken = jwtUtil.generateToken(usuario);
+        String refreshToken = jwtUtil.generateRefreshToken(usuario);
+
+        ResponseCookie accessCookie = ResponseCookie.from("access_token", accessToken)
+                .secure(true)
+                .path("/")
+                .maxAge(3600)
+                .httpOnly(true)
+                .sameSite("none")
+                .build();
+
+
+        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", refreshToken)
+                .secure(true)
+                .path("/")
+                .maxAge(60 * 60 * 24 * 7)
+                .httpOnly(true)
+                .sameSite("none")
+                .build();
+
+
+        resp.addHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
+        resp.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+
+
+        return Map.of("message", "Login realizado com sucesso");
+
+    }
+
+    public void logout(HttpServletResponse resp) {
+
+        ResponseCookie accessCookie = ResponseCookie.from("access_token", "")
+                .secure(true)
+                .path("/")
+                .maxAge(0)
+                .httpOnly(true)
+                .sameSite("none")
+                .build();
+
+
+        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", "")
+                .secure(true)
+                .path("/")
+                .maxAge(0)
+                .httpOnly(true)
+                .sameSite("none")
+                .build();
+
+        resp.addHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
+        resp.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+
+    }
+
+    public Map<String, String> refreshToken(HttpServletRequest request, HttpServletResponse resp) {
+        String refreshToken = null;
+
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("refresh_token".equals(cookie.getName())) {
+                    refreshToken = cookie.getValue();
+                    break;
+                }
+            }
+        }
+
+        if (refreshToken == null) {
+            throw new SenhaIncorretaException("Acesso negado");
+        }
+
+        try {
+            // DEBUG: Verifique o token
+
+            String username = jwtUtil.extrairEmailToken(refreshToken);
+
+            if (!jwtUtil.isRefreshToken(refreshToken) || !jwtUtil.validateToken(refreshToken, username)) {
+                throw new SenhaIncorretaException("Acesso negado");
+            }
+
+            // Tenta carregar o usuário
+            userDetailsService.loadUserByUsername(username);
+
+
+            Usuario usuario = usuarioRepository.findByEmail(username)
+                    .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+
+            // GERA NOVO PAR DE TOKENS
+            String newAccessToken = jwtUtil.generateToken(usuario);
+            String newRefreshToken = jwtUtil.generateRefreshToken(usuario);
+
+            ResponseCookie newAccessCookie = ResponseCookie.from("access_token", newAccessToken)
+                    .path("/")
+                    .maxAge(30 * 60)
+                    .httpOnly(true)
+                    .sameSite("none")
+                    .secure(true)
+                    .build();
+
+            ResponseCookie newRefreshCookie = ResponseCookie.from("refresh_token", newRefreshToken)
+                    .path("/")
+                    .maxAge(60 * 60 * 24 * 7)
+                    .httpOnly(true)
+                    .sameSite("none")
+                    .secure(true)
+                    .build();
+
+            resp.addHeader(HttpHeaders.SET_COOKIE, newAccessCookie.toString());
+            resp.addHeader(HttpHeaders.SET_COOKIE, newRefreshCookie.toString());
+
+            return Map.of("message", "Tokens renovados");
+
+        } catch (Exception e) {
+            throw new SenhaIncorretaException("Acesso negado");
+        }
+
     }
 }

@@ -1,8 +1,8 @@
 package com.alangodoy.studioApp.infrastructure.security;
 
-import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -32,16 +32,17 @@ public class SecurityConfig {
 
     public static final String SECURITY_SCHEME = "bearerAuth";
 
-    private static final String CORS_URL = "https://institutomusical-alangodoy.vercel.app";
+
     // Instâncias de JwtUtil e UserDetailsService injetadas pelo Spring
     private final JwtUtil jwtUtil;
     private final UserDetailsService userDetailsService;
 
     // Construtor para injeção de dependências de JwtUtil e UserDetailsService
     @Autowired
-    public SecurityConfig(JwtUtil jwtUtil, UserDetailsService userDetailsService) {
-        this.jwtUtil = jwtUtil;
+    public SecurityConfig( JwtUtil jwtUtil, UserDetailsService userDetailsService) {
+              this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
+
     }
 
     // Configuração do filtro de segurança
@@ -87,7 +88,8 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowCredentials(true);
-        configuration.setAllowedOrigins(List.of(CORS_URL));
+        String corsUrl = "https://institutomusical-alangodoy.vercel.app";
+        configuration.setAllowedOrigins(List.of(corsUrl));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(Arrays.asList("Authorization", "Content-Type"));

@@ -36,6 +36,8 @@ cloudflare:
     bucket-name: ${CLOUDFLARE_R2_BUCKET_NAME}  # nome do seu bucket
     endpoint: https://${CLOUDFLARE_R2_ACCOUNT_ID}.r2.cloudflarestorage.com
 
+app:
+  CORS_URL: ${GRAPHIC_DOMAIN}
 # LOGGING
 logging:
   level:

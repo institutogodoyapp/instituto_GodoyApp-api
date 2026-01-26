@@ -44,3 +44,6 @@ server:
 jwt:
   secret: ${SECRET_KEY}
 
+app:
+  CORS_URL: http://localhost:8080
+
